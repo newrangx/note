@@ -1,16 +1,16 @@
-# 뉴랑 작업실 (`newrang-journal`)
+# 뉴랑 작업실 (`note`)
 
 디자인 · 제작 노트 · 기록 — 뉴랑마켓·뉴랑 디자인·글반장을 만들며 확인한 것을 정리하는 **정적 블로그**다.
 
-- 라이브: <https://newrangx.github.io/newrang-journal/>
-- 저장소: <https://github.com/newrangx/newrang-journal>
+- 라이브: <https://newrangx.github.io/note/>
+- 저장소: <https://github.com/newrangx/note>
 - 광고 0 · 추적 스크립트 0 · 서버 0. GitHub Pages(`main` 브랜치 루트)가 `index.html`·`article/`·`assets/`를 그대로 서빙한다. 글을 쓰고 저장하면 **GitHub Actions(`.github/workflows/build.yml`)가 `build.py`를 자동 실행해 생성물을 커밋**한다(1~2분 뒤 라이브 반영).
 
 ## 웹 에디터(`app.pagescms.org`)로 고치기 — 3단계
 
 PC 브라우저에서 파일을 직접 만지지 않고 글·제목·사진·사이트 이름을 바꾸는 방법이다. 설정 파일은 `.pages.yml`.
 
-1. <https://app.pagescms.org> 를 열고 **Sign in with GitHub** → GitHub 계정 `newrangx` 로그인 → **Add repository / Connect repository** 에서 `newrangx/newrang-journal` 선택(브랜치 `main`).
+1. <https://app.pagescms.org> 를 열고 **Sign in with GitHub** → GitHub 계정 `newrangx` 로그인 → **Add repository / Connect repository** 에서 `newrangx/note` 선택(브랜치 `main`).
 2. 왼쪽 **블로그 글** 에서 글을 고르거나 **새 글 쓰기** → 제목·주소 이름(slug)·카테고리·발행일시·요약·대표 사진을 채우고 **본문(마크다운)** 을 쓴다. 사진은 오른쪽 **사진함(Media)** 에 업로드(`posts/uploads/`)한 뒤 대표 사진은 **대표 사진** 칸에서 고르고, 본문 사진은 `![캡션](/posts/uploads/파일명.jpg "캡션 :: 출처 :: 원문링크")` 로 넣는다.
 3. **Save** 를 누르면 끝. GitHub에 커밋이 생기고 → Actions `자동 빌드`가 `python3 build.py` → `chore: auto build site [skip ci]` 커밋 → Pages 재배포까지 자동으로 돈다.
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://newrangx.github.io/newrang-journal/sitemap.xml
+Sitemap: https://newrangx.github.io/note/sitemap.xml

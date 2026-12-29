@@ -206,8 +206,8 @@ def resolve_image(slug, src_name):
         raise SystemExit(f"[오류] 외부 이미지 주소는 게시 이미지로 쓸 수 없습니다: {raw}")
     if raw.startswith("/"):
         raw = raw.lstrip("/")
-        if raw.startswith("newrang-journal/"):
-            raw = raw[len("newrang-journal/"):]
+        if raw.startswith("note/"):
+            raw = raw[len("note/"):]
     parts = [x for x in raw.split("/") if x not in ("", ".")]
     if not parts or ".." in parts:
         raise SystemExit(f"[오류] 이미지 경로가 올바르지 않습니다: {src_name!r} (글 {slug})")
@@ -638,7 +638,7 @@ def build_home(posts):
                 "@type": "WebSite",
                 "@id": f"{SITE_URL}#website",
                 "name": SITE_NAME,
-                "alternateName": "newrang-journal",
+                "alternateName": "note",
                 "url": SITE_URL,
                 "description": SITE_DESC,
                 "inLanguage": "ko",
@@ -891,7 +891,7 @@ def make_home_og():
     d.text((left, 148), SITE_NAME, font=fx, fill="#18181B")
     d.text((left, 322), SITE_SUB, font=fb, fill="#6B7280")
     d.line([(left, 470), (W - left, 470)], fill="#E5E7EB", width=2)
-    d.text((left, 496), "newrangx.github.io/newrang-journal", font=fr, fill="#9CA3AF")
+    d.text((left, 496), "newrangx.github.io/note", font=fr, fill="#9CA3AF")
     d.text((W - left - 150, 498), "2026", font=fr, fill="#9CA3AF")
     OG_OUT.mkdir(parents=True, exist_ok=True)
     im.save(OG_OUT / "home.png", "PNG", optimize=True)
