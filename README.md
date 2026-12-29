@@ -61,9 +61,12 @@ hero_caption: 대표 사진 캡션
 hero_credit: AI 연출 이미지 (이해를 돕기 위한 연출)   # 'AI 연출'로 시작하면 배지가 붙는다
 hero_position: 50% 0%       # 선택 — 16:10 크롭 기준점
 tags: 태그1, 태그2
-cta_label: 버튼 문구 →
+cta_title: 박스 제목 (비우면 버튼 문구로 대신)
+cta_desc: 박스 한 줄 설명 (비우면 cta_note)
+cta_label: 버튼 문구
 cta_url: https://…
-cta_note: 버튼 아래 한 줄 안내
+cta_note: 박스 아래 작은 안내
+related: other-post-slug   # 선택 — 함께 볼 기록(최대 2, 쉼표·목록). 비우면 최신 글 자동
 fineprint: 글 맨 아래 작은 고지
 ---
 
@@ -83,7 +86,9 @@ fineprint: 글 맨 아래 작은 고지
 - 본문 사진은 캡션이 필요 없으면 일반 마크다운 `![대체텍스트](/posts/uploads/파일명.jpg)` 로 적어도 된다(캡션은 대체텍스트 그대로).
 - 머리말은 PyYAML로 읽으므로 Pages CMS가 저장하는 따옴표·여러 줄·목록(`tags:` 블록) 형식과 ISO 날짜(`2026-12-29T09:00:00+09:00`)도 그대로 통한다.
 - `:::` 블록 안의 내용은 그대로(줄바꿈 포함) 복사된다.
-- 본문 맨 아래 CTA 버튼은 글당 **하나만** 둔다(`cta_label`/`cta_url`).
+- 본문 맨 아래 CTA는 글당 **하나만** 두고 박스형 카드(제목·한 줄 설명·버튼)로 나온다(`cta_title`/`cta_desc`/`cta_label`/`cta_url`).
+- `related`에 slug를 적으면 글 하단 `함께 볼 수 있는 기록`에 그 글이 먼저 걸리고, 모자라면 다른 최신 글로 최대 2편까지 채운다.
+- 검색 소유확인 메타는 `site.json`의 `verification.google`·`verification.naver`에 값을 넣으면 모든 페이지 `<head>`에 자동으로 들어간다.
 
 ## 커스텀 도메인 연결 (예: `newrang.com`)
 
