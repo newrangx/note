@@ -4,7 +4,7 @@
 
 - 라이브: <https://newrangx.github.io/note/>
 - 저장소: <https://github.com/newrangx/note>
-- 광고 0 · 추적 스크립트 0 · 서버 0. GitHub Pages(`main` 브랜치 루트)가 `index.html`·`article/`·`assets/`를 그대로 서빙한다. 글을 쓰고 저장하면 **GitHub Actions(`.github/workflows/build.yml`)가 `build.py`를 자동 실행해 생성물을 커밋**한다(1~2분 뒤 라이브 반영).
+- 광고 0 · 서버 0. 방문 통계는 글반장과 분리된 GA4 별도 속성(`뉴랑 작업실`, `site.json`의 `ga4_id`)으로만 수집한다. GitHub Pages(`main` 브랜치 루트)가 `index.html`·`article/`·`assets/`를 그대로 서빙한다. 글을 쓰고 저장하면 **GitHub Actions(`.github/workflows/build.yml`)가 `build.py`를 자동 실행해 생성물을 커밋**한다(1~2분 뒤 라이브 반영).
 
 ## 웹 에디터(`app.pagescms.org`)로 고치기 — 3단계
 
@@ -36,10 +36,10 @@ PC 브라우저에서 파일을 직접 만지지 않고 글·제목·사진·사
 | `posts/<slug>.md` | 원고 데이터(머리말 + 본문). 여기를 고치고 다시 빌드한다 |
 | `posts/<slug>/` | 원본 이미지(PNG/WebP). 빌드 때 `assets/img/<slug>/`로 WebP 변환 |
 | `build.py` | WebP 최적화(최대 1280px·품질 80) · 글 HTML(섹션 목차 자동 생성) · 목록 · OG 이미지 · `sitemap.xml` · `robots.txt` · `rss.xml` 생성 |
-| `site.json` | 사이트 이름·주소·카테고리 순서·이미지 설정 |
+| `site.json` | 사이트 이름·주소·GA4 측정 ID(`ga4_id`)·카테고리 순서·이미지 설정 |
 | `index.html` | 메인 목록(생성물) |
 | `article/<slug>/index.html` | 글 페이지(생성물) — `JSON-LD Article` + `BreadcrumbList` |
-| `assets/style.css` · `assets/app.js` | 편집 디자인 스타일(화이트 바탕·차콜 본문·포인트 컬러 `#C93A22`·1px 헤어라인, spoqa.github.io 목록 리듬 참고) · 테마 토글 · 카테고리 필터 · 복사 버튼 |
+| `assets/style.css` · `assets/app.js` | 편집 디자인 스타일(화이트 바탕·차콜 본문·포인트 컬러 `#C93A22`·1px 헤어라인, spoqa.github.io 목록 리듬 참고) · 라이트/다크 자동(`prefers-color-scheme`, 수동 토글 없음) · 카테고리 필터 · 복사 버튼 |
 | `assets/img/<slug>/*.webp` | 본문용 WebP(생성물) |
 | `assets/og/` | Open Graph 대표 이미지 1200×630 — `home.png`, `<slug>.jpg`(생성물) |
 | `sitemap.xml` · `robots.txt` · `rss.xml` | 검색·구독용(생성물) |
@@ -89,6 +89,7 @@ fineprint: 글 맨 아래 작은 고지
 - 본문 맨 아래 CTA는 글당 **하나만** 두고 박스형 카드(제목·한 줄 설명·버튼)로 나온다(`cta_title`/`cta_desc`/`cta_label`/`cta_url`).
 - `related`에 slug를 적으면 글 하단 `함께 볼 수 있는 기록`에 그 글이 먼저 걸리고, 모자라면 다른 최신 글로 최대 2편까지 채운다.
 - 검색 소유확인 메타는 `site.json`의 `verification.google`·`verification.naver`에 값을 넣으면 모든 페이지 `<head>`에 자동으로 들어간다.
+- GA4 측정 ID는 `site.json`의 `ga4_id`(현재 `G-8WFNMJ2MPC`, 속성 `뉴랑 작업실`·스트림 `뉴랑 작업실 웹`)에 넣으면 모든 페이지 `<head>`에 gtag 스니펫이 들어간다. 글반장 속성(`G-EQPB5MSEZV`)과는 별도다.
 
 ## 커스텀 도메인 연결 (예: `newrang.com`)
 

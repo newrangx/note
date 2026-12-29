@@ -41,19 +41,7 @@ SITE_SUB = SITE["subtitle"]
 SITE_DESC = SITE["description"]
 MAXW = int(SITE.get("max_image_width", 1280))
 QUALITY = int(SITE.get("webp_quality", 80))
-
-THEME_BTN = (
-    '<button class="icon-btn" type="button" data-theme-toggle aria-label="다크 모드로 보기" '
-    'aria-pressed="false" title="다크 모드로 보기">'
-    '<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    'stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/>'
-    '<path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2'
-    'M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>'
-    '<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-    '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>'
-    "</button>"
-)
+GA4_ID = str(SITE.get("ga4_id") or "").strip()
 
 FAVICON_SVG = (
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
@@ -271,12 +259,8 @@ def fig_html(slug, alt, src, title, prefix="../../"):
     credit = parts[1] if len(parts) > 1 else ""
     link = parts[2] if len(parts) > 2 else ""
     name, w, h, _ = optimize_image(slug, src)
-    if h > w:
-        style = ' style="max-width:440px"'
-    elif w < 720:
-        style = f' style="max-width:{w}px"'
-    else:
-        style = ""
+    # 세로 사진도 440px로 줄이지 않고 본문 폭을 그대로 쓴다. 작은 원본만 원래 폭을 넘기지 않게 제한.
+    style = f' style="max-width:{w}px"' if w < 720 else ""
     tag = '<span class="fig-tag">AI 연출</span>' if credit.startswith("AI 연출") else ""
     credit_html = f'<span class="src"> · {esc(credit)}</span>' if credit else ""
     link_html = (
@@ -461,8 +445,15 @@ def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, o
         verify_meta += f'\n<meta name="google-site-verification" content="{esc(verify["google"])}">'
     if verify.get("naver"):
         verify_meta += f'\n<meta name="naver-site-verification" content="{esc(verify["naver"])}">'
+    ga = ""
+    if GA4_ID:
+        ga = (
+            f'\n<script async src="https://www.googletagmanager.com/gtag/js?id={esc(GA4_ID)}"></script>'
+            "\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}"
+            f"gtag('js',new Date());gtag('config','{esc(GA4_ID)}');</script>"
+        )
     return f"""<!DOCTYPE html>
-<html lang="ko" data-theme="light">
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -491,8 +482,7 @@ def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, o
 <link rel="icon" href="{favicon_uri()}">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="{css_href}">
-<script>(function(){{try{{var t=localStorage.getItem('nrj-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}}catch(e){{}}}})();</script>{ld}
+<link rel="stylesheet" href="{css_href}">{ga}{ld}
 </head>"""
 
 
@@ -545,7 +535,7 @@ def header_html(prefix=""):
     return f"""<header class="masthead">
   <div class="wrap mast-in">
     <a class="brand" href="{esc(brand_href)}" aria-label="{esc(SITE_NAME)} 홈"><span class="brand-name">{esc(SITE_NAME)}</span><span class="brand-sub">{esc(SITE_SUB)}</span></a>
-    <div class="mast-right">{nav_html(prefix)}<div class="mast-tools">{THEME_BTN}</div></div>
+    <div class="mast-right">{nav_html(prefix)}</div>
   </div>
 </header>"""
 
@@ -601,9 +591,10 @@ def build_home(posts):
     lead, rest = posts[0], posts[1:]
     hero_name, hw, hh, _ = optimize_image(lead["slug"], lead["hero"])
     pos = lead.get("hero_position") or "50% 50%"
+    lead_cls = "lead-media is-contain" if hh > hw * 1.4 else "lead-media"
     lead_html = f"""  <article class="lead" data-post-cat="{esc(lead['category'])}">
     <a href="article/{lead['slug']}/">
-      <div class="lead-media"><img class="lead-img" src="assets/img/{lead['slug']}/{hero_name}" alt="{esc(lead.get('hero_alt') or lead['title'])}" width="{hw}" height="{hh}" loading="eager" fetchpriority="high" decoding="async" style="object-position:{esc(pos)}"></div>
+      <div class="{lead_cls}"><img class="lead-img" src="assets/img/{lead['slug']}/{hero_name}" alt="{esc(lead.get('hero_alt') or lead['title'])}" width="{hw}" height="{hh}" loading="eager" fetchpriority="high" decoding="async" style="object-position:{esc(pos)}"></div>
       <span class="lead-kicker">{esc(lead['category'])}</span>
       <h2 class="lead-title">{esc(lead['title'])}</h2>
       <p class="lead-dek">{esc(lead.get('dek') or lead.get('description', ''))}</p>
@@ -614,9 +605,10 @@ def build_home(posts):
     items = []
     for p in rest:
         name, w, h, _ = optimize_image(p["slug"], p["hero"])
+        item_cls = "item-media is-contain" if h > w * 1.4 else "item-media"
         items.append(f"""    <article class="post-item" data-post-cat="{esc(p['category'])}">
       <a href="article/{p['slug']}/">
-        <div class="item-media"><img class="item-thumb" src="assets/img/{p['slug']}/{name}" alt="{esc(p.get('hero_alt') or p['title'])}" width="{w}" height="{h}" loading="lazy" decoding="async" style="object-position:{esc(p.get('hero_position') or '50% 50%')}"></div>
+        <div class="{item_cls}"><img class="item-thumb" src="assets/img/{p['slug']}/{name}" alt="{esc(p.get('hero_alt') or p['title'])}" width="{w}" height="{h}" loading="lazy" decoding="async" style="object-position:{esc(p.get('hero_position') or '50% 50%')}"></div>
         <div class="item-body">
           <span class="item-kicker">{esc(p['category'])}</span>
           <h3 class="item-title">{esc(p['title'])}</h3>
@@ -758,8 +750,9 @@ def build_article(p):
     hcredit_html = (
         f'<span class="src">{" · " if hcap else ""}{esc(hcredit)}</span>' if hcredit else ""
     )
-    hero = f"""<figure class="hero">
-  <div class="hero-media"><img src="../../assets/img/{slug}/{hero_name}" alt="{esc(p.get('hero_alt') or p['title'])}" width="{hw}" height="{hh}" fetchpriority="high" decoding="async" style="object-position:{esc(pos)}"></div>
+    hero_style = f' style="max-width:{hw}px"' if hw < 700 else ""
+    hero = f"""<figure class="hero"{hero_style}>
+  <div class="hero-media"><img src="../../assets/img/{slug}/{hero_name}" alt="{esc(p.get('hero_alt') or p['title'])}" width="{hw}" height="{hh}" fetchpriority="high" decoding="async"></div>
   <figcaption>{htag}{hcap_html}{hcredit_html}</figcaption>
 </figure>""" if (hcap or hcredit) else ""
 

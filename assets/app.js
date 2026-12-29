@@ -1,28 +1,6 @@
-/* 뉴랑 작업실 — 테마 토글 · 카테고리 필터 · 복사 버튼 */
+/* 뉴랑 작업실 — 카테고리 필터 · 복사 버튼 (테마는 OS 설정을 자동으로 따른다) */
 (function () {
   'use strict';
-  var root = document.documentElement;
-  var THEME_KEY = 'nrj-theme';
-
-  function syncThemeButtons(theme) {
-    var dark = theme === 'dark';
-    document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
-      b.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      b.setAttribute('aria-label', dark ? '라이트 모드로 보기' : '다크 모드로 보기');
-      b.setAttribute('title', dark ? '라이트 모드로 보기' : '다크 모드로 보기');
-    });
-  }
-  function setTheme(theme) {
-    root.dataset.theme = theme;
-    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
-    syncThemeButtons(theme);
-  }
-  syncThemeButtons(root.dataset.theme || 'light');
-  document.querySelectorAll('[data-theme-toggle]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
-    });
-  });
 
   /* 상단 메뉴의 카테고리 링크(?cat=) — 홈 목록 필터 + 활성 표시 */
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-link[data-cat]'));
