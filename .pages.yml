@@ -137,7 +137,7 @@ content:
         label: 사이트 이름
         type: string
         required: true
-        description: '머리글·제목·푸터에 쓰입니다. 예) 뉴랑마켓'
+        description: '머리글·제목·푸터에 쓰입니다. 예) 뉴랑 작업실'
       - name: subtitle
         label: 부제
         type: string
@@ -148,7 +148,7 @@ content:
       - name: publisher
         label: 발행자 이름
         type: string
-        description: 'JSON-LD 발행자·구조화 데이터에 쓰입니다. 예) 뉴랑마켓'
+        description: 'JSON-LD 발행자·구조화 데이터에 쓰입니다. 예) 뉴랑 작업실'
       - name: categories
         label: 카테고리 탭 순서
         type: string

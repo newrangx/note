@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>뉴랑마켓</title>
+    <title>뉴랑 작업실</title>
     <link>https://newrangx.github.io/newrang-journal/</link>
-    <description>굿즈 제작기, 교표 복원, 디자인 이야기를 담는 뉴랑마켓 블로그입니다.</description>
+    <description>디자인, 굿즈 제작 과정, 홍보·마케팅 실험과 일상에서 건진 유용한 정보를 담는 뉴랑 작업실입니다.</description>
     <language>ko</language>
     <atom:link href="https://newrangx.github.io/newrang-journal/rss.xml" rel="self" type="application/rss+xml"/>
     <lastBuildDate>Tue, 29 Dec 2026 09:00:00 +0900</lastBuildDate>

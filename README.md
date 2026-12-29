@@ -1,6 +1,6 @@
-# 뉴랑 저널 (`newrang-journal`)
+# 뉴랑 작업실 (`newrang-journal`)
 
-디자인 · 굿즈 · 문장 노트 — 뉴랑 디자인·뉴랑마켓·글반장을 만들며 확인한 것을 정리하는 **정적 매거진 블로그**다.
+디자인 · 제작 노트 · 기록 — 뉴랑마켓·뉴랑 디자인·글반장을 만들며 확인한 것을 정리하는 **정적 블로그**다.
 
 - 라이브: <https://newrangx.github.io/newrang-journal/>
 - 저장소: <https://github.com/newrangx/newrang-journal>

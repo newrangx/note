@@ -1,4 +1,4 @@
-/* 뉴랑 저널 — 테마 토글 · 카테고리 필터 · 복사 버튼 */
+/* 뉴랑 작업실 — 테마 토글 · 카테고리 필터 · 복사 버튼 */
 (function () {
   'use strict';
   var root = document.documentElement;
