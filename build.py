@@ -11,8 +11,8 @@ sitemap.xml · robots.txt · rss.xml
 
 원고 문법 (posts/<slug>.md)
   --- (머리말: title, slug, category, date, description, dek, hero, hero_alt,
-       hero_caption, hero_credit, hero_position, tags, cta_label, cta_url,
-       cta_note, fineprint) ---
+       hero_caption, hero_credit, hero_position, tags, cta_title, cta_desc,
+       cta_label, cta_url, cta_note, related, fineprint) ---
   ## 01 정의 — 섹션 제목
   ![대체텍스트](파일명 "캡션 :: 출처·라이선스 :: 원문링크")
   일반 문단은 빈 줄로 구분 · - 목록 · > 인용(첫 줄 = 본문, 다음 줄 = 설명)
@@ -25,7 +25,7 @@ import sys
 import xml.sax.saxutils as saxutils
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 ROOT = Path(__file__).resolve().parent
 POSTS_DIR = ROOT / "posts"
@@ -154,6 +154,14 @@ def parse_front_matter(text, name="<글>"):
     else:
         tags = [t.strip() for t in _plain(raw_tags).split(",") if t.strip()]
     meta = {str(k).strip(): _plain(v) for k, v in data.items() if v is not None}
+    raw_related = data.get("related", [])
+    if isinstance(raw_related, (list, tuple)):
+        related = []
+        for item in raw_related:
+            related += [t.strip() for t in _plain(item).split(",") if t.strip()]
+    else:
+        related = [t.strip() for t in _plain(raw_related).replace("\n", ",").split(",") if t.strip()]
+    meta["related"] = related
     meta["tags"] = tags
     meta["dt"] = dt
     meta["date"] = dt.strftime("%Y-%m-%d %H:%M")
@@ -172,7 +180,7 @@ def load_posts():
         if not meta.get("hero"):
             raise SystemExit(f"[오류] hero(대표 사진) 가 없습니다: {p.name}")
         for k in ("category", "description", "dek", "hero_alt", "hero_caption", "hero_credit",
-                  "hero_position", "cta_label", "cta_url", "cta_note", "fineprint"):
+                  "hero_position", "cta_title", "cta_desc", "cta_label", "cta_url", "cta_note", "fineprint"):
             meta.setdefault(k, "")
         meta["file"] = p
         meta["body"] = body
@@ -447,6 +455,12 @@ def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, o
         raw = json.dumps(jsonld, ensure_ascii=False, separators=(",", ":"))
         raw = raw.replace("</", "<\\/")
         ld = f'\n<script type="application/ld+json">{raw}</script>'
+    verify = SITE.get("verification") or {}
+    verify_meta = ""
+    if verify.get("google"):
+        verify_meta += f'\n<meta name="google-site-verification" content="{esc(verify["google"])}">'
+    if verify.get("naver"):
+        verify_meta += f'\n<meta name="naver-site-verification" content="{esc(verify["naver"])}">'
     return f"""<!DOCTYPE html>
 <html lang="ko" data-theme="light">
 <head>
@@ -456,7 +470,7 @@ def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, o
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{esc(canonical)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="author" content="{esc(SITE['author'])}">
+<meta name="author" content="{esc(SITE['author'])}">{verify_meta}
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
 <meta property="og:site_name" content="{esc(SITE_NAME)}">
@@ -511,14 +525,22 @@ def article_header_html():
 </header>"""
 
 
+def _is_external(href):
+    return href.startswith(("http://", "https://", "mailto:", "tel:", "#"))
+
+
 def footer_html(prefix=""):
-    links = "".join(
-        f'<a href="{prefix}{esc(l["href"])}">{esc(l["label"])}</a>' for l in SITE.get("footer_links", [])
-    )
+    links = []
+    for l in SITE.get("footer_links", []):
+        href = str(l["href"])
+        ext = _is_external(href)
+        target = ' target="_blank" rel="noopener"' if href.startswith(("http://", "https://")) else ""
+        links.append(f'<a href="{esc(href if ext else prefix + href)}"{target}>{esc(l["label"])}</a>')
+    links = "".join(links)
     year = datetime.now(KST).year
     return f"""<footer class="site-foot">
   <div class="wrap foot-in">
-    <span><span class="foot-brand">{esc(SITE_NAME)}</span> · {esc(SITE['publisher'])} © {year}</span>
+    <span>© <span class="foot-brand">{esc(SITE_NAME)}</span> {year}</span>
     <span class="foot-links">{links}</span>
   </div>
 </footer>
@@ -577,22 +599,39 @@ def build_home(posts):
     og_image = f"{SITE_URL}assets/og/home.png"
     jsonld = {
         "@context": "https://schema.org",
-        "@type": "Blog",
-        "name": SITE_NAME,
-        "alternateName": "newrang-journal",
-        "url": SITE_URL,
-        "description": SITE_DESC,
-        "inLanguage": "ko",
-        "publisher": {"@type": "Organization", "name": SITE["publisher"]},
-        "blogPost": [
+        "@graph": [
             {
-                "@type": "BlogPosting",
-                "headline": p["title"],
-                "url": f"{SITE_URL}article/{p['slug']}/",
-                "datePublished": p["dt"].isoformat(),
-                "image": img_url(p["slug"], optimize_image(p["slug"], p["hero"])[0]),
-            }
-            for p in posts
+                "@type": "WebSite",
+                "@id": f"{SITE_URL}#website",
+                "name": SITE_NAME,
+                "alternateName": "newrang-journal",
+                "url": SITE_URL,
+                "description": SITE_DESC,
+                "inLanguage": "ko",
+                "publisher": {"@type": "Organization", "name": SITE["publisher"], "url": SITE_URL},
+            },
+            {
+                "@type": "Blog",
+                "@id": f"{SITE_URL}#blog",
+                "name": SITE_NAME,
+                "subtitle": SITE_SUB,
+                "url": SITE_URL,
+                "description": SITE_DESC,
+                "inLanguage": "ko",
+                "isPartOf": {"@id": f"{SITE_URL}#website"},
+                "publisher": {"@type": "Organization", "name": SITE["publisher"], "url": SITE_URL},
+                "blogPost": [
+                    {
+                        "@type": "BlogPosting",
+                        "headline": p["title"],
+                        "description": p.get("description", ""),
+                        "url": f"{SITE_URL}article/{p['slug']}/",
+                        "datePublished": p["dt"].isoformat(),
+                        "image": img_url(p["slug"], optimize_image(p["slug"], p["hero"])[0]),
+                    }
+                    for p in posts
+                ],
+            },
         ],
     }
     title = f"{SITE_NAME} — {SITE_SUB}"
@@ -616,6 +655,60 @@ def build_home(posts):
 
 
 # ---------------------------------------------------------------- article
+def _cta_box(p):
+    """글 하단 박스형 단일 CTA — 제목·한 줄 설명·버튼 하나."""
+    if not p.get("cta_url"):
+        return ""
+    label = (p.get("cta_label") or "바로 보기").strip()
+    title = (p.get("cta_title") or "").strip()
+    if not title:
+        # cta_title 이 없으면 버튼 문구에서 화살표를 떼고 제목으로 쓴다
+        title = re.sub(r"[\s→↗>–-]+$", "", label).strip() or label
+    desc = (p.get("cta_desc") or p.get("cta_note") or "").strip()
+    note = p.get("cta_note", "").strip() if p.get("cta_desc", "").strip() else ""
+    return f"""<aside class="single-cta" aria-label="바로 가기">
+  <div class="cta-copy">
+    <h3 class="cta-title">{esc(title)}</h3>
+    {f'<p class="cta-desc">{esc(desc)}</p>' if desc else ''}
+  </div>
+  <a class="cta-btn" href="{esc(p['cta_url'])}" target="_blank" rel="noopener">{esc(label)}</a>
+</aside>{f'<p class="cta-note">{esc(note)}</p>' if note else ''}"""
+
+
+def related_html(p):
+    """함께 볼 수 있는 기록 — related frontmatter 우선, 없으면 다른 최신 글 최대 2편."""
+    posts = _posts_cache or []
+    others = [x for x in posts if x["slug"] != p["slug"]]
+    picked = []
+    for slug in p.get("related", []):
+        for x in others:
+            if x["slug"] == slug and x not in picked:
+                picked.append(x)
+    for x in others:
+        if len(picked) >= 2:
+            break
+        if x not in picked:
+            picked.append(x)
+    picked = picked[:2]
+    if not picked:
+        return ""
+    cards = []
+    for x in picked:
+        summary = (x.get("dek") or x.get("description") or "").strip()
+        cards.append(
+            f'<li><a class="related-card" href="../{esc(x["slug"])}/">'
+            f'<span class="related-kicker">{esc(x["category"])}</span>'
+            f'<span class="related-title">{esc(x["title"])}</span>'
+            + (f'<span class="related-desc">{esc(summary)}</span>' if summary else "")
+            + f'<span class="related-date">{date_dot(x["dt"])}</span></a></li>'
+        )
+    return (
+        '<section class="related" aria-labelledby="related-title">'
+        '<h2 class="related-head" id="related-title">함께 볼 수 있는 기록</h2>'
+        '<ul class="related-list">' + "".join(cards) + "</ul></section>"
+    )
+
+
 def build_article(p):
     slug = p["slug"]
     hero_name, hw, hh, _ = optimize_image(slug, p["hero"])
@@ -638,12 +731,8 @@ def build_article(p):
 
     tags = "".join(f'<span class="tag">#{esc(t)}</span>' for t in p.get("tags", []))
     fine = f'<p class="fineprint">{esc(p["fineprint"])}</p>' if p.get("fineprint") else ""
-    cta = ""
-    if p.get("cta_url"):
-        cta = f"""<div class="cta">
-  <a class="cta-btn" href="{esc(p['cta_url'])}" target="_blank" rel="noopener">{esc(p.get('cta_label', '바로 보기 →'))}</a>
-  {f'<p class="cta-note">{esc(p["cta_note"])}</p>' if p.get('cta_note') else ''}
-</div>"""
+    cta = _cta_box(p)
+    related = related_html(p)
 
     canonical = f"{SITE_URL}article/{slug}/"
     og_image = f"{SITE_URL}assets/og/{slug}.jpg"
@@ -656,14 +745,14 @@ def build_article(p):
         "@context": "https://schema.org",
         "@graph": [
             {
-                "@type": "Article",
+                "@type": ["BlogPosting", "Article"],
                 "headline": p["title"],
                 "description": p.get("description", ""),
                 "image": [img_url(slug, hero_name), og_image],
                 "datePublished": p["dt"].isoformat(),
                 "dateModified": p["dt"].isoformat(),
                 "author": {"@type": "Person", "name": SITE["author"], "url": SITE.get("author_url", SITE_URL)},
-                "publisher": {"@type": "Organization", "name": SITE["publisher"]},
+                "publisher": {"@type": "Organization", "name": SITE["publisher"], "url": SITE_URL},
                 "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
                 "articleSection": p["category"],
                 "keywords": ", ".join(p.get("tags", [])),
@@ -675,7 +764,7 @@ def build_article(p):
                 "@type": "BreadcrumbList",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": SITE_NAME, "item": SITE_URL},
-                    {"@type": "ListItem", "position": 2, "name": p["category"], "item": f"{SITE_URL}?cat=" + p["category"]},
+                    {"@type": "ListItem", "position": 2, "name": p["category"], "item": f"{SITE_URL}?cat=" + quote(p["category"])},
                     {"@type": "ListItem", "position": 3, "name": p["title"], "item": canonical},
                 ],
             },
@@ -706,9 +795,10 @@ def build_article(p):
       <div class="tags">{tags}</div>
       {fine}
       {cta}
-      <p class="art-back"><a href="../../">← {esc(SITE_NAME)} 목록으로</a></p>
     </footer>
   </article>
+  {related}
+  <p class="art-back"><a href="../../">← {esc(SITE_NAME)} 목록으로</a></p>
 </main>
 {footer_html('../../')}
 <script src="../../assets/app.js"></script>

@@ -47,11 +47,10 @@ content:
         required: true
         options:
           values:
+            - 굿즈 제작기
+            - 교표 복원
             - POP·디자인
             - AI·만들기
-            - 교표 복원
-            - 굿즈·상장
-            - 글반장·운세
       - name: date
         label: 발행일시
         type: date
@@ -92,16 +91,31 @@ content:
         label: 태그 (쉼표로 구분)
         type: string
         description: '예) POP글씨, 손글씨, 디자인역사'
+      - name: cta_title
+        label: CTA 박스 제목
+        type: string
+        description: '글 맨 아래 박스의 굵은 제목. 예) POP 글씨 바로 만들어 보기. 비우면 버튼 문구로 대신합니다.'
+      - name: cta_desc
+        label: CTA 박스 한 줄 설명
+        type: text
+        description: '제목 아래 한 줄. 예) 문구만 넣으면 매장용 POP 시안을 만들 수 있어요. 비우면 cta_note를 씁니다.'
       - name: cta_label
         label: CTA 버튼 문구
         type: string
+        description: '예) POP 글씨 메이커 보기'
       - name: cta_url
         label: CTA 버튼 주소
         type: string
-        description: '글 맨 아래 버튼 하나. 비우면 버튼이 나오지 않습니다.'
+        description: '글 맨 아래 박스 버튼 하나. 비우면 CTA 박스가 나오지 않습니다.'
       - name: cta_note
-        label: CTA 버튼 아래 한 줄
+        label: CTA 박스 아래 작은 안내
         type: text
+        description: '한 줄 설명(cta_desc)을 비우면 이 문장이 박스 설명으로 들어갑니다.'
+      - name: related
+        label: 함께 볼 기록 (연관 글 slug)
+        type: string
+        list: true
+        description: '글 하단에 연결할 글의 slug. 예) math4-playground. 비우면 다른 최신 글 최대 2편을 자동으로 연결합니다.'
       - name: fineprint
         label: 글 맨 아래 작은 고지
         type: text
@@ -123,14 +137,18 @@ content:
         label: 사이트 이름
         type: string
         required: true
-        description: '머리글·제목·푸터에 쓰입니다. 예) 뉴랑 저널'
+        description: '머리글·제목·푸터에 쓰입니다. 예) 뉴랑마켓'
       - name: subtitle
         label: 부제
         type: string
-        description: '이름 오른쪽과 첫 화면 소개 문구. 예) 디자인 · 굿즈 · 문장 노트'
+        description: '이름 오른쪽 부제. 예) 디자인 · 굿즈 · 제작 노트'
       - name: description
         label: 사이트 설명 (검색·SNS 미리보기)
         type: text
+      - name: publisher
+        label: 발행자 이름
+        type: string
+        description: 'JSON-LD 발행자·구조화 데이터에 쓰입니다. 예) 뉴랑마켓'
       - name: categories
         label: 카테고리 탭 순서
         type: string

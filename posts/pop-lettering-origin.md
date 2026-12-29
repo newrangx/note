@@ -11,7 +11,9 @@ hero_caption: 한국 분식집 손글씨 메뉴 POP — 김밥 3,000 · 떡볶�
 hero_credit: AI 연출 이미지 (이해를 돕기 위한 연출)
 hero_position: 50% 35%
 tags: POP글씨, POP광고, 예쁜글씨, 손글씨, 디자인역사, 쇼카드, 소상공인마케팅, 뉴랑디자인, 타이포그래피, 간판
-cta_label: POP 글씨 메이커 보기 →
+cta_title: POP 글씨 바로 만들어 보기
+cta_desc: 문구만 넣으면 매장용 POP 시안을 만들 수 있어요.
+cta_label: POP 글씨 메이커 보기
 cta_url: https://newrangx.github.io/pop-studio/
 cta_note: 뉴랑 디자인의 POP 글씨 스튜디오에서 손글씨 POP 스타일과 해외 레퍼런스를 볼 수 있습니다.
 fineprint: 이미지 21장 = 퍼블릭 도메인·CC 실사 15장 + AI 연출 6장(AI 생성). AI 연출 컷은 실존 매장·브랜드가 아닌 이해를 돕기 위한 이미지이며, 실사 사진의 저작자·라이선스는 각 캡션에 표기했습니다.
