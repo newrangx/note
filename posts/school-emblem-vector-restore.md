@@ -9,7 +9,7 @@ hero: emblem_hawon_title.webp
 hero_alt: 저화질 초등학교 교표 일러스트 파일로 만들기 — 하원초 교표 전후 비교
 hero_caption: 저화질 초등학교 교표 일러스트 파일로 만들기
 hero_credit: "출처: 뉴랑 디자인"
-hero_position: 50% 50%
+hero_position: 50% 25%
 tags: 교표복원, 교표제작, 초등학교교표, 학교로고, 교표디자인, 벡터파일, 일러스트, 하원초등학교, 돌마초등학교, 교표리뉴얼, 뉴랑디자인
 cta_title: 교표 복원 문의
 cta_desc: 가지고 계신 교표 파일을 보내주시면 복원 가능 여부와 작업 범위를 확인해 드립니다.
