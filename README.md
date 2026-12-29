@@ -23,7 +23,7 @@ PC 브라우저에서 파일을 직접 만지지 않고 글·제목·사진·사
 ## 다음 글 추가하는 법 (3단계 · 터미널에서 직접 쓸 때)
 
 1. `posts/<slug>/` 폴더에 사진을 넣고, `posts/<slug>.md` 맨 위 머리말(`title`, `slug`, `category`, `date`, `description`, `dek`, `hero`, …)을 채운다.
-2. 본문을 `## 01 정의 — 섹션 제목`, 사진 `![대체텍스트](파일명 "캡션 :: 출처·라이선스 :: 원문링크")`, 복사 박스 `:::copy title="…" button="…" … :::` 문법으로 쓴다.
+2. 본문을 `## 섹션 제목`(번호·라벨 없이), 사진 `![대체텍스트](파일명 "캡션 :: 출처·라이선스 :: 원문링크")`, 복사 박스 `:::copy title="…" button="…" … :::` 문법으로 쓴다.
 3. `python3 build.py` → `git add -A && git commit -m "글: …" && git push` 하면 목록·글 페이지·`sitemap.xml`·`rss.xml`까지 한 번에 갱신된다.
 
 ## 파일 구조
@@ -35,7 +35,7 @@ PC 브라우저에서 파일을 직접 만지지 않고 글·제목·사진·사
 | `posts/uploads/` | Pages CMS 사진함(업로드 원본). 빌드 때 `assets/img/<slug>/`로 WebP 변환 |
 | `posts/<slug>.md` | 원고 데이터(머리말 + 본문). 여기를 고치고 다시 빌드한다 |
 | `posts/<slug>/` | 원본 이미지(PNG/WebP). 빌드 때 `assets/img/<slug>/`로 WebP 변환 |
-| `build.py` | WebP 최적화(최대 1280px·품질 80) · 글 HTML(섹션 목차 자동 생성) · 목록 · OG 이미지 · `sitemap.xml` · `robots.txt` · `rss.xml` 생성 |
+| `build.py` | WebP 최적화(최대 1280px·품질 80) · 글 HTML(소제목·한 줄 요약·함께 볼 수 있는 노트 썸네일 생성, 목차 없음) · 목록 · OG 이미지 · `sitemap.xml` · `robots.txt` · `rss.xml` 생성 |
 | `site.json` | 사이트 이름·주소·GA4 측정 ID(`ga4_id`)·카테고리 순서·이미지 설정 |
 | `index.html` | 메인 목록(생성물) |
 | `article/<slug>/index.html` | 글 페이지(생성물) — `JSON-LD Article` + `BreadcrumbList` |
@@ -54,7 +54,7 @@ slug: my-post
 category: POP·디자인        # site.json categories 중 하나 (새 이름을 쓰면 탭이 자동으로 생김)
 date: 2026-12-29 09:00      # 최신순 정렬 · sitemap lastmod
 description: 검색·OG 설명 (1~2문장)
-dek: 목록·글 상단에 붙는 리드 문단
+dek: 목록 카드 설명 + 글 상단 '한 줄 요약' (한 문장)
 hero: photo.webp            # posts/<slug>/ 안의 대표 사진
 hero_alt: 대체텍스트
 hero_caption: 대표 사진 캡션
@@ -66,11 +66,11 @@ cta_desc: 박스 한 줄 설명 (비우면 cta_note)
 cta_label: 버튼 문구
 cta_url: https://…
 cta_note: 박스 아래 작은 안내
-related: other-post-slug   # 선택 — 함께 볼 기록(최대 2, 쉼표·목록). 비우면 최신 글 자동
+related: other-post-slug   # 선택 — 함께 볼 수 있는 노트(최대 2, 쉼표·목록). 비우면 최신 글 자동
 fineprint: 글 맨 아래 작은 고지
 ---
 
-## 01 정의 — 섹션 제목
+## 섹션 제목
 ![대체텍스트](photo.webp "캡션 :: 출처·라이선스 :: https://원문링크")
 문단은 빈 줄로 구분한다.
 > 인용 첫 줄
@@ -87,7 +87,7 @@ fineprint: 글 맨 아래 작은 고지
 - 머리말은 PyYAML로 읽으므로 Pages CMS가 저장하는 따옴표·여러 줄·목록(`tags:` 블록) 형식과 ISO 날짜(`2026-12-29T09:00:00+09:00`)도 그대로 통한다.
 - `:::` 블록 안의 내용은 그대로(줄바꿈 포함) 복사된다.
 - 본문 맨 아래 CTA는 글당 **하나만** 두고 박스형 카드(제목·한 줄 설명·버튼)로 나온다(`cta_title`/`cta_desc`/`cta_label`/`cta_url`).
-- `related`에 slug를 적으면 글 하단 `함께 볼 수 있는 기록`에 그 글이 먼저 걸리고, 모자라면 다른 최신 글로 최대 2편까지 채운다.
+- `related`에 slug를 적으면 글 하단 `함께 볼 수 있는 노트`(썸네일 포함)에 그 글이 먼저 걸리고, 모자라면 다른 최신 글로 최대 2편까지 채운다.
 - 검색 소유확인 메타는 `site.json`의 `verification.google`·`verification.naver`에 값을 넣으면 모든 페이지 `<head>`에 자동으로 들어간다.
 - GA4 측정 ID는 `site.json`의 `ga4_id`(현재 `G-8WFNMJ2MPC`, 속성 `뉴랑 작업실`·스트림 `뉴랑 작업실 웹`)에 넣으면 모든 페이지 `<head>`에 gtag 스니펫이 들어간다. 글반장 속성(`G-EQPB5MSEZV`)과는 별도다.
 

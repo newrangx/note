@@ -13,7 +13,8 @@ sitemap.xml · robots.txt · rss.xml
   --- (머리말: title, slug, category, date, description, dek, hero, hero_alt,
        hero_caption, hero_credit, hero_position, tags, cta_title, cta_desc,
        cta_label, cta_url, cta_note, related, fineprint) ---
-  ## 01 정의 — 섹션 제목
+  dek = 글 시작 부분 '한 줄 요약'(목록 카드와 글 상단 요약 문장으로 쓰인다)
+  ## 섹션 제목
   ![대체텍스트](파일명 "캡션 :: 출처·라이선스 :: 원문링크")
   일반 문단은 빈 줄로 구분 · - 목록 · > 인용(첫 줄 = 본문, 다음 줄 = 설명)
   :::copy title="박스 제목" button="버튼 이름"  …복사할 텍스트…  :::
@@ -250,7 +251,6 @@ def img_url(slug, name):
 # ---------------------------------------------------------------- markdown-ish renderer
 FIG_RE = re.compile(r'^!\[(?P<alt>.*)\]\((?P<src>.+?)\s+"(?P<title>.*)"\)\s*$')
 FIG_PLAIN_RE = re.compile(r"^!\[(?P<alt>.*)\]\((?P<src>\S+)\)\s*$")
-SEC_RE = re.compile(r"^##\s+(?:(\d{2})\s+)?(.+?)\s+[—–]\s+(.+)$")
 
 
 def fig_html(slug, alt, src, title, prefix="../../"):
@@ -334,24 +334,12 @@ def render_body(slug, body):
             flush_para()
             if open_section:
                 out.append("</section>")
-            m = SEC_RE.match(stripped)
-            if m:
-                no, kicker, title = m.group(1) or "", m.group(2).strip(), m.group(3).strip()
-                sec_id = f"sec-{no}" if no else f"sec-{len(sections) + 1}"
-                sections.append({"id": sec_id, "no": no, "kicker": kicker, "title": title})
-                top = (
-                    '<div class="sec-top">'
-                    + (f'<span class="sec-no">{esc(no)}</span>' if no else "")
-                    + f'<span class="sec-kicker">{esc(kicker)}</span></div>'
-                )
-                out.append(f'<section class="post-sec" id="{esc(sec_id)}">{top}<h2>{esc(title)}</h2>')
-                extra_text_len += len(re.sub(r"\s", "", kicker + title))
-            else:
-                sec_title = stripped[3:].strip()
-                sec_id = f"sec-{len(sections) + 1}"
-                sections.append({"id": sec_id, "no": "", "kicker": "", "title": sec_title})
-                out.append(f'<section class="post-sec" id="{esc(sec_id)}"><h2>{esc(sec_title)}</h2>')
-                extra_text_len += len(re.sub(r"\s", "", sec_title))
+            # 번호·라벨(eyebrow) 없이 깔끔한 소제목(h2)만 둔다
+            sec_title = stripped[3:].strip()
+            sec_id = f"sec-{len(sections) + 1}"
+            sections.append({"id": sec_id, "title": sec_title})
+            out.append(f'<section class="post-sec" id="{esc(sec_id)}"><h2>{esc(sec_title)}</h2>')
+            extra_text_len += len(re.sub(r"\s", "", sec_title))
             open_section = True
             i += 1
             continue
@@ -416,19 +404,15 @@ def render_body(slug, body):
     return "\n".join(out), fig_count, extra_text_len, sections
 
 
-def toc_html(sections):
-    """글 상단 목차 — 섹션이 2개 이상일 때만."""
-    if len(sections) < 2:
+def summary_html(p):
+    """글 시작 부분 '한 줄 요약' — frontmatter dek(없으면 description). 예전 목차 자리에 놓는다."""
+    text = (p.get("dek") or p.get("description") or "").strip()
+    if not text:
         return ""
-    items = []
-    for s in sections:
-        label = f"{s['kicker']} — {s['title']}" if s["kicker"] else s["title"]
-        no_html = f'<span class="toc-no">{esc(s["no"])}</span>' if s["no"] else ""
-        items.append(f'<li><a href="#{esc(s["id"])}">{no_html}<span>{esc(label)}</span></a></li>')
     return (
-        '<nav class="toc" aria-label="목차"><p class="toc-title">목차</p><ol>'
-        + "".join(items)
-        + "</ol></nav>"
+        '<aside class="art-summary" aria-label="한 줄 요약">'
+        '<span class="art-summary-label">한 줄 요약</span>'
+        f'<p>{esc(text)}</p></aside>'
     )
 
 
@@ -702,7 +686,7 @@ def _cta_box(p):
 
 
 def related_html(p):
-    """함께 볼 수 있는 기록 — related frontmatter 우선, 없으면 다른 최신 글 최대 2편."""
+    """함께 볼 수 있는 노트 — related frontmatter 우선, 없으면 다른 최신 글 최대 2편. 썸네일 포함."""
     posts = _posts_cache or []
     others = [x for x in posts if x["slug"] != p["slug"]]
     picked = []
@@ -721,16 +705,27 @@ def related_html(p):
     cards = []
     for x in picked:
         summary = (x.get("dek") or x.get("description") or "").strip()
+        thumb = ""
+        if x.get("hero"):
+            name, w, h, _ = optimize_image(x["slug"], x["hero"])
+            cls = "related-media is-contain" if h > w * 1.4 else "related-media"
+            pos = x.get("hero_position") or "50% 50%"
+            thumb = (
+                f'<span class="{cls}"><img src="../../assets/img/{esc(x["slug"])}/{esc(name)}" '
+                f'alt="{esc(x.get("hero_alt") or x["title"])}" width="{w}" height="{h}" '
+                f'loading="lazy" decoding="async" style="object-position:{esc(pos)}"></span>'
+            )
         cards.append(
             f'<li><a class="related-card" href="../{esc(x["slug"])}/">'
+            f'{thumb}<span class="related-body">'
             f'<span class="related-kicker">{esc(x["category"])}</span>'
             f'<span class="related-title">{esc(x["title"])}</span>'
             + (f'<span class="related-desc">{esc(summary)}</span>' if summary else "")
-            + f'<span class="related-date">{date_dot(x["dt"])}</span></a></li>'
+            + f'<span class="related-date">{date_dot(x["dt"])}</span></span></a></li>'
         )
     return (
         '<section class="related" aria-labelledby="related-title">'
-        '<h2 class="related-head" id="related-title">함께 볼 수 있는 기록</h2>'
+        '<h2 class="related-head" id="related-title">함께 볼 수 있는 노트</h2>'
         '<ul class="related-list">' + "".join(cards) + "</ul></section>"
     )
 
@@ -801,7 +796,7 @@ def build_article(p):
         title, p.get("description", ""), canonical, "article", p["title"], og_image, 1200, 630,
         p.get("hero_alt") or p["title"], "../../assets/style.css", jsonld,
     )
-    toc = toc_html(sections)
+    summary = summary_html(p)
     return f"""{head}
 <body>
 {article_header_html()}
@@ -810,11 +805,10 @@ def build_article(p):
     <header class="art-head">
       <span class="kicker">{esc(p['category'])}</span>
       <h1>{esc(p['title'])}</h1>
-      <p class="art-dek">{esc(p.get('dek') or p.get('description', ''))}</p>
       <p class="art-meta">{meta_line}</p>
     </header>
     {hero}
-    {toc}
+    {summary}
     <div class="art-body">
 {body_html}
     </div>

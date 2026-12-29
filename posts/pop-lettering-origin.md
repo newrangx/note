@@ -3,8 +3,8 @@ title: 김밥집 둥근 글씨, 원래 미국 슈퍼마켓에서 시작됐다
 slug: pop-lettering-origin
 category: POP·디자인
 date: 2026-12-29 09:00
-description: 1930년 미국 슈퍼마켓의 쇼카드에서 1985년 한국 신문의 ‘POP 광고 기법’까지. 퍼블릭 도메인·CC 실사 15장과 AI 연출 6장, 스물한 장으로 POP 글씨의 기원을 짧게 따라간다.
-dek: 분식집 메뉴판도, 휴대폰 매장 ‘공짜’도 모두 POP 글씨다. 1930년 미국 슈퍼마켓에서 시작해 한국 동네 가게까지 왔다. 사진 스물한 장으로 짧게 따라간다.
+description: 1930년 미국 슈퍼마켓의 쇼카드에서 1985년 한국 신문의 ‘POP 광고 기법’까지. 퍼블릭 도메인·CC 실사 15장과 AI 연출 6장, 스물한 장으로 POP 글씨의 기원을 짧게 따라갑니다.
+dek: 분식집 메뉴판부터 휴대폰 매장 ‘공짜’까지 모두 POP 글씨인데, 그 시작은 1930년 미국 슈퍼마켓의 쇼카드였습니다.
 hero: safe_01_korean_bunsik.webp
 hero_alt: 한국 분식집 손글씨 메뉴 POP — 김밥 3,000 · 떡볶이 4,000 · 라면 4,500 · 튀김 3,000 · “포장 가능”
 hero_caption: 한국 분식집 손글씨 메뉴 POP — 김밥 3,000 · 떡볶이 4,000 · 라면 4,500 · 튀김 3,000 · “포장 가능”
@@ -19,18 +19,18 @@ cta_note: 뉴랑 디자인의 POP 글씨 스튜디오에서 손글씨 POP 스타
 fineprint: 이미지 21장 = 퍼블릭 도메인·CC 실사 15장 + AI 연출 6장(AI 생성). AI 연출 컷은 실존 매장·브랜드가 아닌 이해를 돕기 위한 이미지이며, 실사 사진의 저작자·라이선스는 각 캡션에 표기했습니다.
 ---
 
-## 01 정의 — POP 글씨는 무엇일까
+## POP 글씨는 무엇일까
 
 ![쇼카드 교본 도판 ‘For Spring Knitted Neckwear 50¢’ (미국, 1900년대)](h_us_1900s_showcard_neckwear.webp "쇼카드 교본 도판 ‘For Spring Knitted Neckwear 50¢’ (미국, 1900년대) :: Internet Archive Book Images via Wikimedia Commons (St. Louis Show Card School, 1900년대) · 퍼블릭 도메인 :: https://commons.wikimedia.org/wiki/File:Practical_phrases_of_show_card_writing;_a_complete_manual_of_the_best_and_latest_methods_of_brush_and_pen_lettering_with_comprehensive_color_notes_embracing_all_the_most_appropriate_alphabets,_(14594787497).jpg")
 
 ![1910년 쇼카드 교본 장식 도안 (Fairchild’s rapid letterer)](h_us_1910_showcard_ornament.webp "1910년 쇼카드 교본 장식 도안 (Fairchild’s rapid letterer) :: Internet Archive Book Images via Wikimedia Commons (1910) · 퍼블릭 도메인 :: https://commons.wikimedia.org/wiki/File:Fairchild%27s_rapid_letterer_and_show-card_maker,_commercial_alphabet_construction_with_brush_or_pen_(1910)_(14759844736).jpg")
 
-POP는 Point of Purchase의 줄임말이다. 손님이 물건을 집어 드는 매대 앞에서 지금 이 물건을 사야 하는 이유를 알리는 가장 가까운 광고다. 간판이나 전단과 달리 결제가 결정되는 순간 가장 가까이 붙어 작동한다. 가격과 특징을 크게 내세우고 손으로 쓴 글씨로 친근함을 더하는 방식이 핵심이다. 20세기 초 쇼카드에는 '말 없이도 물건을 설명하고 권하는 존재'라는 별명이 붙었다.
+POP는 Point of Purchase의 줄임말입니다. 손님이 물건을 집어 드는 매대 앞에서 지금 이 물건을 사야 하는 이유를 알리는 가장 가까운 광고죠. 간판이나 전단과 달리 결제가 결정되는 순간 가장 가까이 붙어 작동합니다. 가격과 특징을 크게 내세우고 손으로 쓴 글씨로 친근함을 더하는 방식이 핵심이에요. 20세기 초 쇼카드에는 '말 없이도 물건을 설명하고 권하는 존재'라는 별명이 붙었습니다.
 
 > “that great silent salesman”
 > ‘위대한 침묵의 세일즈맨’ — 20세기 초 쇼카드를 부르던 별명
 
-## 02 미국 — 쇼카드에서 셀프서비스까지
+## 미국, 쇼카드에서 셀프서비스까지
 
 ![1917년 피글리 위글리 매장 입구 회전문·바구니·계산대](h_us_1917_piggly_turnstile.webp "1917년 피글리 위글리 매장 입구 회전문·바구니·계산대 :: Library of Congress · Clifford H. Poland (c1917) · No known restrictions on publication :: https://www.loc.gov/pictures/item/2004676518/")
 
@@ -40,9 +40,9 @@ POP는 Point of Purchase의 줄임말이다. 손님이 물건을 집어 드는 �
 
 ![1937년 미니애폴리스, 점원이 가게 유리창에 직접 가격을 그리는 중](h_us_1937_clerk_window_sign.webp "1937년 미니애폴리스, 점원이 가게 유리창에 직접 가격을 그리는 중 :: Library of Congress · FSA/OWI · Russell Lee (1937.5) · No known restrictions on publication (퍼블릭 도메인) :: https://www.loc.gov/pictures/item/2017780121/")
 
-19세기 말 미국 상점 유리창에 손글씨 쇼카드가 번졌고, 1890년부터 1920년까지가 쇼카드의 황금기였다. 1916년 피글리 위글리가 셀프서비스를 도입하자 손님은 점원 대신 진열대와 가격표를 보고 물건을 골랐다. 1930년 슈퍼마켓이 등장한 뒤로는 침묵의 세일즈맨이 매장 안팎을 채우는 기본 장치로 굳었다.
+19세기 말 미국 상점 유리창에 손글씨 쇼카드가 번졌고, 1890년부터 1920년까지가 쇼카드의 황금기였습니다. 1916년 피글리 위글리가 셀프서비스를 도입하자 손님은 점원 대신 진열대와 가격표를 보고 물건을 골랐어요. 1930년 슈퍼마켓이 등장한 뒤로는 침묵의 세일즈맨이 매장 안팎을 채우는 기본 장치로 굳었습니다.
 
-## 03 미국 — 계산대와 진열대의 손글씨
+## 미국, 계산대와 진열대의 손글씨
 
 ![피글리 위글리 매장 진열대(2)](h_us_1918_piggly_shelves.webp "피글리 위글리 매장 진열대(2) :: Library of Congress · Clifford H. Poland (c1918) · No known restrictions on publication :: https://www.loc.gov/pictures/item/92520722/")
 
@@ -52,23 +52,23 @@ POP는 Point of Purchase의 줄임말이다. 손님이 물건을 집어 드는 �
 
 ![미국 식료품점 수제 초크보드 — FARM FRESH · APPLES 99¢ lb · ORANGE JUICE $4.99 · TOMATOES $2.49](safe_03_us_grocery_chalkboard.webp "미국 식료품점 수제 초크보드 — FARM FRESH · APPLES 99¢ lb · ORANGE JUICE $4.99 · TOMATOES $2.49 :: AI 연출 이미지 (이해를 돕기 위한 연출)")
 
-셀프서비스 매장에서는 눈높이의 가격표와 안내 문구가 물건 정보를 전하는 유일한 창구가 됐다. 유리창과 벽면도 정보를 띄우는 광고판 역할을 했다. 읽히기 쉽고 단번에 눈에 들어오는 글씨의 중요성이 커진 것이다.
+셀프서비스 매장에서는 눈높이의 가격표와 안내 문구가 물건 정보를 전하는 유일한 창구가 됐어요. 유리창과 벽면도 정보를 띄우는 광고판 역할을 했습니다. 읽히기 쉽고 단번에 눈에 들어오는 글씨의 중요성이 커진 거죠.
 
-## 04 일본 — 手書きPOP, 손으로 쓰는 매대
+## 일본, 손으로 쓰는 매대 手書きPOP
 
 ![일본 잡화점 손글씨 POP 진열대 — 新商品 · おすすめ · ¥300 · ¥500](safe_04_japan_variety_pop.webp "일본 잡화점 손글씨 POP 진열대 — 新商品 · おすすめ · ¥300 · ¥500 :: AI 연출 이미지 (이해를 돕기 위한 연출)")
 
-일본은 1950년대 슈퍼마켓 도입과 함께 손글씨 POP가 유입됐고, 1960년대부터 매장의 기본 도구로 자리 잡았다. 노란 카드에 빨간 밑줄을 긋는 방식이 대표적인 인상이다.
+일본은 1950년대 슈퍼마켓 도입과 함께 손글씨 POP가 유입됐고, 1960년대부터 매장의 기본 도구로 자리 잡았습니다. 노란 카드에 빨간 밑줄을 긋는 방식이 대표적인 인상이에요.
 
-## 05 유럽 — 흑판 메뉴, 아르두아즈
+## 유럽, 흑판 메뉴 아르두아즈
 
 ![프랑스 파리 비스트로 흑판 메뉴 — Menu du jour · Soupe à l’oignon 8€ · Steak frites 16€ · Tarte aux pommes 6€](safe_05_paris_bistro_ardoise.webp "프랑스 파리 비스트로 흑판 메뉴 — Menu du jour · Soupe à l’oignon 8€ · Steak frites 16€ · Tarte aux pommes 6€ :: AI 연출 이미지 (이해를 돕기 위한 연출)")
 
 ![영국 버로우 마켓의 분필 흑판](eu_borough_blackboard.webp "영국 버로우 마켓의 분필 흑판 :: Wikimedia Commons · Mike Pennington · CC BY-SA 2.0 :: https://commons.wikimedia.org/wiki/File:Blackboard_in_Borough_Market,_Southwark_-_geograph.org.uk_-_4414180.jpg")
 
-파리 비스트로는 아르두아즈라 불리는 흑판에 그날의 메뉴를 적어 건다. 매일 바뀌는 메뉴를 고쳐 쓰기에는 분필이 인쇄물보다 알맞다. 원래는 단골의 외상 장부를 적던 천연 슬레이트 판이었다. 영국 시장의 분필 흑판도 같은 결이다.
+파리 비스트로는 아르두아즈라 불리는 흑판에 그날의 메뉴를 적어 겁니다. 매일 바뀌는 메뉴를 고쳐 쓰기에는 분필이 인쇄물보다 알맞죠. 원래는 단골의 외상 장부를 적던 천연 슬레이트 판이었어요. 영국 시장의 분필 흑판도 같은 결입니다.
 
-## 06 대만 · 홍콩 — 붓글씨 간판과 색지 메뉴
+## 대만·홍콩, 붓글씨 간판과 색지 메뉴
 
 ![대만 전통시장 번체 붓글씨 간판 — 手工水餃 60元 · 古早味豆花 45元](safe_06_taiwan_brush_woodsign.webp "대만 전통시장 번체 붓글씨 간판 — 手工水餃 60元 · 古早味豆花 45元 :: AI 연출 이미지 (이해를 돕기 위한 연출)")
 
@@ -80,16 +80,16 @@ POP는 Point of Purchase의 줄임말이다. 손님이 물건을 집어 드는 �
 
 ![홍콩 완차이 快樂餅店 — 노포 붓글씨 간판](hk_cake_shop.webp "홍콩 완차이 快樂餅店 — 노포 붓글씨 간판 :: Wikimedia Commons · D3threez · CC BY-SA 4.0 :: https://commons.wikimedia.org/wiki/File:HK_WC_%E7%81%A3%E4%BB%94_Wan_Chai_%E7%9A%87%E5%90%8E%E5%A4%A7%E9%81%93%E6%9D%B1_Queen%27s_Road_East_shop_%E5%BF%AB%E6%A8%82%E9%A4%85%E5%BA%97_Happy_Cake_Bakery_May_2020_SS2_02.jpg")
 
-대만 전통시장은 붓글씨 목판 간판으로 품목과 가격을 전한다. 홍콩 차찬텡은 색지 슬립과 흑판에 그날의 점심·석식 메뉴를 손글씨로 채워 넣는다. 메뉴를 빠르게 갈아 끼우는 동네 식당의 리듬이 그대로 반영돼 있다.
+대만 전통시장은 붓글씨 목판 간판으로 품목과 가격을 전합니다. 홍콩 차찬텡은 색지 슬립과 흑판에 그날의 점심·석식 메뉴를 손글씨로 채워 넣죠. 메뉴를 빠르게 갈아 끼우는 동네 식당의 리듬이 그대로 반영돼 있어요.
 
-## 07 한국 — 1985년 신문에서 2026년 가게까지
+## 한국, 1985년 신문에서 2026년 가게까지
 
 ![1959년 서울 남대문시장 삼성정육점 앞 — 손으로 그린 간판](h_kr_1959_namdaemun.webp "1959년 서울 남대문시장 삼성정육점 앞 — 손으로 그린 간판 :: 한국저작권위원회 공유마당 via Wikimedia Commons · CC BY 4.0 :: https://commons.wikimedia.org/wiki/File:1959%EB%85%84_%EC%84%9C%EC%9A%B8_%EB%82%A8%EB%8C%80%EB%AC%B8%EC%8B%9C%EC%9E%A5_%EC%82%BC%EC%84%B1%EC%A0%95%EC%9C%A1%EC%A0%90_%EC%95%9E.jpg")
 
 ![한국 전통시장 반찬 코너 입체 가격표 — 김치 5,000 · 멸치볶음 6,000 · 콩나물 3,000](safe_02_korean_market.webp "한국 전통시장 반찬 코너 입체 가격표 — 김치 5,000 · 멸치볶음 6,000 · 콩나물 3,000 :: AI 연출 이미지 (이해를 돕기 위한 연출)")
 
-한국 신문에는 1985년에 POP 광고 기법이 소개됐고, 2000년대에는 학원과 문화센터에서 예쁜 손글씨가 확산했다. 다만 1959년 남대문시장에도 상인들이 직접 그린 간판이 있었다. 이름과 제도보다 손글씨 간판의 습관이 먼저였다.
+한국 신문에는 1985년에 POP 광고 기법이 소개됐고, 2000년대에는 학원과 문화센터에서 예쁜 손글씨가 확산했습니다. 다만 1959년 남대문시장에도 상인들이 직접 그린 간판이 있었어요. 이름과 제도보다 손글씨 간판의 습관이 먼저였습니다.
 
-## 08 마무리 — 가게 앞 글씨, 보는 눈이 달라진다
+## 가게 앞 글씨, 보는 눈이 달라진다
 
-동네 김밥집 메뉴판도 1930년 미국 슈퍼마켓의 쇼카드와 같은 맥락이다. 매대 카드에서 유리창 글씨, 흑판·목판 간판까지 이어지는 흐름을 알면 가게 앞 글씨가 한 겹 다르게 보인다.
+동네 김밥집 메뉴판도 1930년 미국 슈퍼마켓의 쇼카드와 같은 맥락입니다. 매대 카드에서 유리창 글씨, 흑판·목판 간판까지 이어지는 흐름을 알면 가게 앞 글씨가 한 겹 다르게 보여요.
