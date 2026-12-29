@@ -4,9 +4,23 @@
 
 - 라이브: <https://newrangx.github.io/newrang-journal/>
 - 저장소: <https://github.com/newrangx/newrang-journal>
-- 광고 0 · 추적 스크립트 0 · 서버 0. GitHub Pages(`main` 브랜치 루트)가 `index.html`·`article/`·`assets/`를 그대로 서빙한다. 자동 빌드(Actions) 없음 — 글을 쓰고 `build.py`를 돌린 결과물을 커밋한다.
+- 광고 0 · 추적 스크립트 0 · 서버 0. GitHub Pages(`main` 브랜치 루트)가 `index.html`·`article/`·`assets/`를 그대로 서빙한다. 글을 쓰고 저장하면 **GitHub Actions(`.github/workflows/build.yml`)가 `build.py`를 자동 실행해 생성물을 커밋**한다(1~2분 뒤 라이브 반영).
 
-## 다음 글 추가하는 법 (3단계)
+## 웹 에디터(`app.pagescms.org`)로 고치기 — 3단계
+
+PC 브라우저에서 파일을 직접 만지지 않고 글·제목·사진·사이트 이름을 바꾸는 방법이다. 설정 파일은 `.pages.yml`.
+
+1. <https://app.pagescms.org> 를 열고 **Sign in with GitHub** → GitHub 계정 `newrangx` 로그인 → **Add repository / Connect repository** 에서 `newrangx/newrang-journal` 선택(브랜치 `main`).
+2. 왼쪽 **블로그 글** 에서 글을 고르거나 **새 글 쓰기** → 제목·주소 이름(slug)·카테고리·발행일시·요약·대표 사진을 채우고 **본문(마크다운)** 을 쓴다. 사진은 오른쪽 **사진함(Media)** 에 업로드(`posts/uploads/`)한 뒤 대표 사진은 **대표 사진** 칸에서 고르고, 본문 사진은 `![캡션](/posts/uploads/파일명.jpg "캡션 :: 출처 :: 원문링크")` 로 넣는다.
+3. **Save** 를 누르면 끝. GitHub에 커밋이 생기고 → Actions `자동 빌드`가 `python3 build.py` → `chore: auto build site [skip ci]` 커밋 → Pages 재배포까지 자동으로 돈다.
+
+- 사이트 이름·부제·설명·카테고리 순서는 **사이트 설정 (이름·설명)** 메뉴(`site.json`)에서 10초 만에 바꾼다.
+- 이미지 업로드 경로는 `posts/uploads/` 이고, `build.py`는 `/posts/uploads/…` 경로와 기존 `posts/<slug>/…` 경로를 모두 읽어 `assets/img/<slug>/*.webp` 로 변환한다.
+- `.pages.yml` 의 `settings.content.merge: true` 때문에 에디터가 모르는 `site.json` 키(`url`, `author`, `footer_links` 등)는 저장해도 보존된다.
+- 자동 커밋에 `[skip ci]` 를 붙여 같은 워크플로가 다시 돌지 않는다(무한 루프 없음). GitHub Pages `main` 배포는 `[skip ci]` 와 무관하게 계속 배포된다.
+- 홈 OG 카드(`assets/og/home.png`)는 Pretendard `.otf`(로컬 `.fonts/` 또는 `fonts/`)가 있을 때만 다시 만든다. Actions 러너에는 글꼴이 없어 기존 파일을 유지한다 — 사이트 이름을 바꿨는데 OG 카드 글씨만 남는 게 싫으면 `fonts/` 에 `Pretendard-ExtraBold.otf`·`Pretendard-Bold.otf`·`Pretendard-Regular.otf` 를 넣고 커밋한다.
+
+## 다음 글 추가하는 법 (3단계 · 터미널에서 직접 쓸 때)
 
 1. `posts/<slug>/` 폴더에 사진을 넣고, `posts/<slug>.md` 맨 위 머리말(`title`, `slug`, `category`, `date`, `description`, `dek`, `hero`, …)을 채운다.
 2. 본문을 `## 01 정의 — 섹션 제목`, 사진 `![대체텍스트](파일명 "캡션 :: 출처·라이선스 :: 원문링크")`, 복사 박스 `:::copy title="…" button="…" … :::` 문법으로 쓴다.
@@ -16,6 +30,9 @@
 
 | 경로 | 내용 |
 |---|---|
+| `.pages.yml` | Pages CMS(웹 에디터) 설정 — 글 컬렉션·사이트 설정·사진함(`posts/uploads`) |
+| `.github/workflows/build.yml` | `posts/**`·`site.json`·`build.py` 가 push 되면 `build.py` 실행 후 생성물 자동 커밋 |
+| `posts/uploads/` | Pages CMS 사진함(업로드 원본). 빌드 때 `assets/img/<slug>/`로 WebP 변환 |
 | `posts/<slug>.md` | 원고 데이터(머리말 + 본문). 여기를 고치고 다시 빌드한다 |
 | `posts/<slug>/` | 원본 이미지(PNG/WebP). 빌드 때 `assets/img/<slug>/`로 WebP 변환 |
 | `build.py` | WebP 최적화(최대 1280px·품질 80) · 글 HTML · 목록 · OG 이미지 · `sitemap.xml` · `robots.txt` · `rss.xml` 생성 |
@@ -62,6 +79,9 @@ fineprint: 글 맨 아래 작은 고지
 ```
 
 - 카테고리 탭은 `site.json`의 `categories` 순서를 따르되, **글이 있는 카테고리만** 보인다. 글 0편인 탭은 나타나지 않는다.
+- 사진은 `posts/<slug>/파일명`(기존 방식) 또는 `posts/uploads/파일명`(Pages CMS 업로드) 둘 다 된다 — 머리말 `hero`와 본문 `![…](…)` 모두에서 로컬 파일을 찾아 `assets/img/<slug>/*.webp` 로 바꿔 넣는다.
+- 본문 사진은 캡션이 필요 없으면 일반 마크다운 `![대체텍스트](/posts/uploads/파일명.jpg)` 로 적어도 된다(캡션은 대체텍스트 그대로).
+- 머리말은 PyYAML로 읽으므로 Pages CMS가 저장하는 따옴표·여러 줄·목록(`tags:` 블록) 형식과 ISO 날짜(`2026-12-29T09:00:00+09:00`)도 그대로 통한다.
 - `:::` 블록 안의 내용은 그대로(줄바꿈 포함) 복사된다.
 - 본문 맨 아래 CTA 버튼은 글당 **하나만** 둔다(`cta_label`/`cta_url`).
 
@@ -73,7 +93,7 @@ fineprint: 글 맨 아래 작은 고지
 
 ## 빌드 환경
 
-- Python 3.9+ · Pillow(`pip install pillow`), 표준 라이브러리 외 다른 패키지 없음.
+- Python 3.9+ · Pillow(`pip install pillow`) · PyYAML(`pip install pyyaml`, 없으면 한 줄 `key: value` 머리말만 읽는 예전 방식으로 떨어진다). 표준 라이브러리 외 다른 패키지 없음.
 - Pretendard는 CDN(`cdn.jsdelivr.net`)에서 불러온다. 홈 OG 카드(`assets/og/home.png`)를 다시 만들 때만 시스템에 Pretendard `.otf`가 있으면 글꼴을 재사용한다(없으면 기존 파일 유지).
 
 ## 글 2편 메모 (2026-12-29 첫 발행)

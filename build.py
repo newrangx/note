@@ -23,8 +23,9 @@ import json
 import re
 import sys
 import xml.sax.saxutils as saxutils
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent
 POSTS_DIR = ROOT / "posts"
@@ -72,33 +73,107 @@ def favicon_uri():
 
 
 # ---------------------------------------------------------------- front matter
-def parse_front_matter(text):
-    text = text.replace("\r\n", "\n")
-    if not text.startswith("---"):
-        raise ValueError("front matter 가 없습니다")
-    _, fm, body = text.split("---", 2)
+FM_RE = re.compile(r"^---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)", re.S)
+
+
+def _load_front_matter(raw):
+    """머리말 YAML을 읽는다. PyYAML이 있으면 Pages CMS가 저장한 따옴표·여러 줄·목록까지 그대로 해석한다."""
+    try:
+        import yaml
+    except ImportError:
+        yaml = None
+    if yaml is not None:
+        try:
+            data = yaml.safe_load(raw) or {}
+        except Exception as e:  # noqa: BLE001
+            raise SystemExit(f"[오류] 머리말 YAML 문법 오류: {e}")
+        if not isinstance(data, dict):
+            raise SystemExit("[오류] 머리말은 key: value 형식이어야 합니다")
+        return data
+    # PyYAML이 없을 때의 예전 방식(한 줄 key: value 전용)
     meta = {}
-    for line in fm.strip("\n").split("\n"):
-        if not line.strip() or line.lstrip().startswith("#"):
+    for line in raw.split("\n"):
+        if not line.strip() or line.lstrip().startswith("#") or line.startswith((" ", "\t")):
             continue
-        k, _, v = line.partition(":")
+        k, sep, v = line.partition(":")
+        if not sep:
+            continue
         k, v = k.strip(), v.strip()
         if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
             v = v[1:-1]
         meta[k] = v
-    meta["tags"] = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
-    dt = datetime.strptime(meta["date"], "%Y-%m-%d %H:%M").replace(tzinfo=KST)
+    return meta
+
+
+def _plain(v, default=""):
+    if v is None:
+        return default
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    return str(v)
+
+
+def _parse_dt(value):
+    """2026-12-29 09:00 · 2026-12-29T09:00 · ISO(오프셋/Z) · YAML 날짜 객체를 모두 KST로."""
+    if isinstance(value, datetime):
+        return value.replace(tzinfo=KST) if value.tzinfo is None else value.astimezone(KST)
+    if isinstance(value, date):
+        return datetime(value.year, value.month, value.day, tzinfo=KST)
+    s = str(value or "").strip()
+    if s.endswith("Z") or s.endswith("z"):
+        s = s[:-1] + "+00:00"
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(s, fmt).replace(tzinfo=KST)
+        except ValueError:
+            pass
+    try:
+        dt = datetime.fromisoformat(s)
+    except ValueError:
+        raise SystemExit(f"[오류] date 형식을 읽지 못했습니다: {value!r}")
+    return dt.replace(tzinfo=KST) if dt.tzinfo is None else dt.astimezone(KST)
+
+
+def parse_front_matter(text, name="<글>"):
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    if text.startswith("\ufeff"):
+        text = text[1:]
+    m = FM_RE.match(text)
+    if not m:
+        raise SystemExit(f"[오류] front matter 가 없습니다: {name}")
+    data = _load_front_matter(m.group(1))
+    body = text[m.end():].lstrip("\n")
+    if not data.get("date"):
+        raise SystemExit(f"[오류] date 가 없습니다: {name}")
+    dt = _parse_dt(data.pop("date"))
+    raw_tags = data.pop("tags", [])
+    if isinstance(raw_tags, (list, tuple)):
+        tags = []
+        for item in raw_tags:
+            tags += [t.strip() for t in _plain(item).split(",") if t.strip()]
+    else:
+        tags = [t.strip() for t in _plain(raw_tags).split(",") if t.strip()]
+    meta = {str(k).strip(): _plain(v) for k, v in data.items() if v is not None}
+    meta["tags"] = tags
     meta["dt"] = dt
-    meta.setdefault("slug", "")
-    return meta, body.lstrip("\n")
+    meta["date"] = dt.strftime("%Y-%m-%d %H:%M")
+    meta["slug"] = (meta.get("slug") or "").strip()
+    return meta, body
 
 
 def load_posts():
     posts = []
     for p in sorted(POSTS_DIR.glob("*.md")):
-        meta, body = parse_front_matter(p.read_text("utf-8"))
+        meta, body = parse_front_matter(p.read_text("utf-8"), p.name)
         if not meta.get("slug"):
             meta["slug"] = p.stem
+        if not meta.get("title"):
+            raise SystemExit(f"[오류] title 이 없습니다: {p.name}")
+        if not meta.get("hero"):
+            raise SystemExit(f"[오류] hero(대표 사진) 가 없습니다: {p.name}")
+        for k in ("category", "description", "dek", "hero_alt", "hero_caption", "hero_credit",
+                  "hero_position", "cta_label", "cta_url", "cta_note", "fineprint"):
+            meta.setdefault(k, "")
         meta["file"] = p
         meta["body"] = body
         posts.append(meta)
@@ -111,15 +186,48 @@ _img_cache = {}
 _used = {}
 
 
+def src_stem(src_name):
+    return Path(unquote(str(src_name)).replace("\\", "/").split("?")[0].split("#")[0]).stem
+
+
+def resolve_image(slug, src_name):
+    """이미지 경로 해석 — 기존 posts/<slug>/파일명 과 Pages CMS 업로드(/posts/uploads/파일명) 둘 다."""
+    raw = unquote(str(src_name).strip()).replace("\\", "/")
+    raw = raw.split("?")[0].split("#")[0]
+    if raw.startswith("http://") or raw.startswith("https://"):
+        raise SystemExit(f"[오류] 외부 이미지 주소는 게시 이미지로 쓸 수 없습니다: {raw}")
+    if raw.startswith("/"):
+        raw = raw.lstrip("/")
+        if raw.startswith("newrang-journal/"):
+            raw = raw[len("newrang-journal/"):]
+    parts = [x for x in raw.split("/") if x not in ("", ".")]
+    if not parts or ".." in parts:
+        raise SystemExit(f"[오류] 이미지 경로가 올바르지 않습니다: {src_name!r} (글 {slug})")
+    root_res = ROOT.resolve()
+    candidates = [
+        POSTS_DIR.joinpath(*parts),          # posts/uploads/파일 · posts/<slug>/파일
+        ROOT.joinpath(*parts),               # posts/uploads/파일
+        POSTS_DIR / slug / parts[-1],        # posts/<slug>/파일
+        POSTS_DIR / "uploads" / parts[-1],   # 파일명만 적은 업로드
+    ]
+    for c in candidates:
+        try:
+            r = c.resolve()
+        except OSError:
+            continue
+        if r.is_file() and (r == root_res or root_res in r.parents):
+            return r
+    tried = ", ".join(str(c.relative_to(ROOT)) for c in candidates)
+    raise SystemExit(f"[오류] 이미지 없음: {src_name!r} (글 {slug}) — 찾은 곳: {tried}")
+
+
 def optimize_image(slug, src_name):
     key = (slug, src_name)
     if key in _img_cache:
         _used.setdefault(slug, set()).add(_img_cache[key][0])
         return _img_cache[key]
-    src = POSTS_DIR / slug / src_name
-    if not src.exists():
-        raise SystemExit(f"[오류] 이미지 없음: {src}")
-    out = IMG_OUT / slug / (Path(src_name).stem + ".webp")
+    src = resolve_image(slug, src_name)
+    out = IMG_OUT / slug / (src.stem + ".webp")
     out.parent.mkdir(parents=True, exist_ok=True)
     from PIL import Image
     with Image.open(src) as im:
@@ -414,13 +522,13 @@ def read_minutes(p):
 def build_home(posts):
     lead, rest = posts[0], posts[1:]
     hero_name, hw, hh, _ = optimize_image(lead["slug"], lead["hero"])
-    pos = lead.get("hero_position", "50% 50%")
+    pos = lead.get("hero_position") or "50% 50%"
     lead_html = f"""  <article class="lead" data-post-cat="{esc(lead['category'])}">
     <a href="article/{lead['slug']}/">
-      <div class="lead-media"><img class="lead-img" src="assets/img/{lead['slug']}/{hero_name}" alt="{esc(lead.get('hero_alt', lead['title']))}" width="{hw}" height="{hh}" loading="eager" fetchpriority="high" decoding="async" style="object-position:{esc(pos)}"></div>
+      <div class="lead-media"><img class="lead-img" src="assets/img/{lead['slug']}/{hero_name}" alt="{esc(lead.get('hero_alt') or lead['title'])}" width="{hw}" height="{hh}" loading="eager" fetchpriority="high" decoding="async" style="object-position:{esc(pos)}"></div>
       <span class="lead-kicker">{esc(lead['category'])}</span>
       <h2 class="lead-title">{esc(lead['title'])}</h2>
-      <p class="lead-dek">{esc(lead.get('dek', lead['description']))}</p>
+      <p class="lead-dek">{esc(lead.get('dek') or lead.get('description', ''))}</p>
       <p class="meta"><span>{date_dot(lead['dt'])}</span><span>읽는 데 약 {read_minutes(lead)}분</span></p>
     </a>
   </article>"""
@@ -430,11 +538,11 @@ def build_home(posts):
         name, w, h, _ = optimize_image(p["slug"], p["hero"])
         items.append(f"""    <article class="post-item" data-post-cat="{esc(p['category'])}">
       <a href="article/{p['slug']}/">
-        <div class="item-media"><img class="item-thumb" src="assets/img/{p['slug']}/{name}" alt="{esc(p.get('hero_alt', p['title']))}" width="{w}" height="{h}" loading="lazy" decoding="async" style="object-position:{esc(p.get('hero_position', '50% 50%'))}"></div>
+        <div class="item-media"><img class="item-thumb" src="assets/img/{p['slug']}/{name}" alt="{esc(p.get('hero_alt') or p['title'])}" width="{w}" height="{h}" loading="lazy" decoding="async" style="object-position:{esc(p.get('hero_position') or '50% 50%')}"></div>
         <div class="item-body">
           <span class="item-kicker">{esc(p['category'])}</span>
           <h3 class="item-title">{esc(p['title'])}</h3>
-          <p class="item-dek">{esc(p.get('dek', p['description']))}</p>
+          <p class="item-dek">{esc(p.get('dek') or p.get('description', ''))}</p>
           <p class="meta"><span>{date_dot(p['dt'])}</span><span>읽는 데 약 {read_minutes(p)}분</span></p>
         </div>
       </a>
@@ -493,13 +601,17 @@ def build_article(p):
     photos = fig_count + 1
     minutes = max(1, round((chars + len(p.get("dek", ""))) / 600))
     p["_read_min"] = minutes
-    pos = p.get("hero_position", "50% 50%")
+    pos = p.get("hero_position") or "50% 50%"
     hcap = p.get("hero_caption", "")
     hcredit = p.get("hero_credit", "")
     htag = '<span class="fig-tag">AI 연출</span>' if hcredit.startswith("AI 연출") else ""
+    hcap_html = f'<span class="cap-t">{esc(hcap)}</span>' if hcap else ""
+    hcredit_html = (
+        f'<span class="src">{" · " if hcap else ""}{esc(hcredit)}</span>' if hcredit else ""
+    )
     hero = f"""<figure class="hero">
-  <div class="hero-media"><img src="../../assets/img/{slug}/{hero_name}" alt="{esc(p.get('hero_alt', p['title']))}" width="{hw}" height="{hh}" fetchpriority="high" decoding="async" style="object-position:{esc(pos)}"></div>
-  <figcaption>{htag}<span class="cap-t">{esc(hcap)}</span><span class="src"> · {esc(hcredit)}</span></figcaption>
+  <div class="hero-media"><img src="../../assets/img/{slug}/{hero_name}" alt="{esc(p.get('hero_alt') or p['title'])}" width="{hw}" height="{hh}" fetchpriority="high" decoding="async" style="object-position:{esc(pos)}"></div>
+  <figcaption>{htag}{hcap_html}{hcredit_html}</figcaption>
 </figure>""" if (hcap or hcredit) else ""
 
     tags = "".join(f'<span class="tag">#{esc(t)}</span>' for t in p.get("tags", []))
@@ -524,7 +636,7 @@ def build_article(p):
             {
                 "@type": "Article",
                 "headline": p["title"],
-                "description": p["description"],
+                "description": p.get("description", ""),
                 "image": [img_url(slug, hero_name), og_image],
                 "datePublished": p["dt"].isoformat(),
                 "dateModified": p["dt"].isoformat(),
@@ -548,8 +660,8 @@ def build_article(p):
         ],
     }
     head = head_html(
-        title, p["description"], canonical, "article", p["title"], og_image, 1200, 630,
-        p.get("hero_alt", p["title"]), "../../assets/style.css", jsonld,
+        title, p.get("description", ""), canonical, "article", p["title"], og_image, 1200, 630,
+        p.get("hero_alt") or p["title"], "../../assets/style.css", jsonld,
     )
     return f"""{head}
 <body>
@@ -559,7 +671,7 @@ def build_article(p):
     <header class="art-head">
       <span class="kicker">{esc(p['category'])}</span>
       <h1>{esc(p['title'])}</h1>
-      <p class="art-dek">{esc(p.get('dek', p['description']))}</p>
+      <p class="art-dek">{esc(p.get('dek') or p.get('description', ''))}</p>
       <p class="art-meta">{meta_line}</p>
     </header>
     {hero}
@@ -587,7 +699,7 @@ def make_og_images(posts):
     # 글별: 대표 이미지 1200×630 크롭
     for p in posts:
         slug = p["slug"]
-        src = IMG_OUT / slug / (Path(p["hero"]).stem + ".webp")
+        src = IMG_OUT / slug / (src_stem(p["hero"]) + ".webp")
         with Image.open(src) as im:
             im = im.convert("RGB")
             w, h = im.size
