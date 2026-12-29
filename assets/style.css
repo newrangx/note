@@ -124,7 +124,7 @@ html[data-theme="dark"] .icon-btn .i-moon{display:block}
 .toc-no{flex:none;min-width:20px;color:var(--faint);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;padding-top:2px}
 
 .art-body{padding-bottom:8px}
-.post-sec{margin-top:68px;scroll-margin-top:104px}
+.post-sec{margin-top:68px}
 .post-sec:first-child{margin-top:52px}
 .sec-top{display:flex;align-items:baseline;gap:8px}
 .sec-no{font-size:13px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums;letter-spacing:.06em}
