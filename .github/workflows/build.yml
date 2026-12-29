@@ -1,0 +1,49 @@
+name: 자동 빌드 (build.py)
+
+# 글(posts/**)·site.json·build.py 가 바뀌면 자동으로 사이트를 다시 빌드한다.
+# Pages CMS 에서 저장하면 posts/*.md 커밋이 push 되어 이 워크플로가 돈다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'posts/**'
+      - 'site.json'
+      - 'build.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: Python 3.12 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 필요 패키지 설치
+        run: pip install --quiet pillow pyyaml
+
+      - name: 사이트 빌드
+        run: python3 build.py
+
+      - name: 바뀐 생성물 커밋·푸시
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "변경 없음 — 커밋을 건너뜁니다."
+            exit 0
+          fi
+          git commit -m "chore: auto build site [skip ci]"
+          git push
