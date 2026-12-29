@@ -9,7 +9,7 @@ hero: safe_01_korean_bunsik.webp
 hero_alt: 한국 분식집 손글씨 메뉴 POP — 김밥 3,000 · 떡볶이 4,000 · 라면 4,500 · 튀김 3,000 · “포장 가능”
 hero_caption: 한국 분식집 손글씨 메뉴 POP — 김밥 3,000 · 떡볶이 4,000 · 라면 4,500 · 튀김 3,000 · “포장 가능”
 hero_credit: AI 연출 이미지 (이해를 돕기 위한 연출)
-hero_position: 50% 0%
+hero_position: 50% 35%
 tags: POP글씨, POP광고, 예쁜글씨, 손글씨, 디자인역사, 쇼카드, 소상공인마케팅, 뉴랑디자인, 타이포그래피, 간판
 cta_label: POP 글씨 메이커 보기 →
 cta_url: https://newrangx.github.io/pop-studio/

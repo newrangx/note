@@ -598,7 +598,11 @@ def make_og_images(posts):
                 im = im.crop((x0, 0, x0 + nw, h))
             else:
                 nh = round(w / target_ratio)
-                y0 = 0 if p.get("hero_position", "").startswith("50% 0") else (h - nh) // 2
+                frac_y = 0.5
+                mpos = re.match(r"\s*[\d.]+%\s+([\d.]+)%", p.get("hero_position", ""))
+                if mpos:
+                    frac_y = max(0.0, min(1.0, float(mpos.group(1)) / 100))
+                y0 = round((h - nh) * frac_y)
                 im = im.crop((0, y0, w, y0 + nh))
             im = im.resize((1200, 630), Image.LANCZOS)
             im.save(OG_OUT / f"{slug}.jpg", "JPEG", quality=86, optimize=True)
