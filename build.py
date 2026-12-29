@@ -285,9 +285,10 @@ def fig_html(slug, alt, src, title, prefix="../../"):
 
 
 def render_body(slug, body):
-    """본문 → (섹션 HTML, 사진 수, 읽기 분량 문자수)"""
+    """본문 → (섹션 HTML, 사진 수, 읽기 분량 문자수, 섹션 목차 정보)"""
     lines = body.split("\n")
     out = []
+    sections = []
     extra_text_len = 0
     fig_count = 0
     para, para_chars = [], 0
@@ -344,16 +345,21 @@ def render_body(slug, body):
             m = SEC_RE.match(stripped)
             if m:
                 no, kicker, title = m.group(1) or "", m.group(2).strip(), m.group(3).strip()
+                sec_id = f"sec-{no}" if no else f"sec-{len(sections) + 1}"
+                sections.append({"id": sec_id, "no": no, "kicker": kicker, "title": title})
                 top = (
                     '<div class="sec-top">'
                     + (f'<span class="sec-no">{esc(no)}</span>' if no else "")
                     + f'<span class="sec-kicker">{esc(kicker)}</span></div>'
                 )
-                out.append(f'<section class="post-sec">{top}<h2>{esc(title)}</h2>')
+                out.append(f'<section class="post-sec" id="{esc(sec_id)}">{top}<h2>{esc(title)}</h2>')
                 extra_text_len += len(re.sub(r"\s", "", kicker + title))
             else:
-                out.append(f'<section class="post-sec"><h2>{esc(stripped[3:])}</h2>')
-                extra_text_len += len(re.sub(r"\s", "", stripped[3:]))
+                sec_title = stripped[3:].strip()
+                sec_id = f"sec-{len(sections) + 1}"
+                sections.append({"id": sec_id, "no": "", "kicker": "", "title": sec_title})
+                out.append(f'<section class="post-sec" id="{esc(sec_id)}"><h2>{esc(sec_title)}</h2>')
+                extra_text_len += len(re.sub(r"\s", "", sec_title))
             open_section = True
             i += 1
             continue
@@ -415,7 +421,23 @@ def render_body(slug, body):
     flush_para()
     if open_section:
         out.append("</section>")
-    return "\n".join(out), fig_count, extra_text_len
+    return "\n".join(out), fig_count, extra_text_len, sections
+
+
+def toc_html(sections):
+    """글 상단 목차 — 섹션이 2개 이상일 때만."""
+    if len(sections) < 2:
+        return ""
+    items = []
+    for s in sections:
+        label = f"{s['kicker']} — {s['title']}" if s["kicker"] else s["title"]
+        no_html = f'<span class="toc-no">{esc(s["no"])}</span>' if s["no"] else ""
+        items.append(f'<li><a href="#{esc(s["id"])}">{no_html}<span>{esc(label)}</span></a></li>')
+    return (
+        '<nav class="toc" aria-label="목차"><p class="toc-title">목차</p><ol>'
+        + "".join(items)
+        + "</ol></nav>"
+    )
 
 
 # ---------------------------------------------------------------- page shell
@@ -597,7 +619,7 @@ def build_home(posts):
 def build_article(p):
     slug = p["slug"]
     hero_name, hw, hh, _ = optimize_image(slug, p["hero"])
-    body_html, fig_count, chars = render_body(slug, p["body"])
+    body_html, fig_count, chars, sections = render_body(slug, p["body"])
     photos = fig_count + 1
     minutes = max(1, round((chars + len(p.get("dek", ""))) / 600))
     p["_read_min"] = minutes
@@ -663,6 +685,7 @@ def build_article(p):
         title, p.get("description", ""), canonical, "article", p["title"], og_image, 1200, 630,
         p.get("hero_alt") or p["title"], "../../assets/style.css", jsonld,
     )
+    toc = toc_html(sections)
     return f"""{head}
 <body>
 {article_header_html()}
@@ -675,6 +698,7 @@ def build_article(p):
       <p class="art-meta">{meta_line}</p>
     </header>
     {hero}
+    {toc}
     <div class="art-body">
 {body_html}
     </div>
@@ -682,6 +706,7 @@ def build_article(p):
       <div class="tags">{tags}</div>
       {fine}
       {cta}
+      <p class="art-back"><a href="../../">← {esc(SITE_NAME)} 목록으로</a></p>
     </footer>
   </article>
 </main>
@@ -818,7 +843,7 @@ def main():
     # 1) 글 HTML + 이미지 (읽기 시간 먼저 계산되도록 두 번 훑는다)
     for p in posts:
         optimize_image(p["slug"], p["hero"])
-        _, fig_count, chars = render_body(p["slug"], p["body"])
+        _, fig_count, chars, _sections = render_body(p["slug"], p["body"])
         p["_read_min"] = max(1, round((chars + len(p.get("dek", ""))) / 600))
 
     home = build_home(posts)

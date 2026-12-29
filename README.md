@@ -35,11 +35,11 @@ PC 브라우저에서 파일을 직접 만지지 않고 글·제목·사진·사
 | `posts/uploads/` | Pages CMS 사진함(업로드 원본). 빌드 때 `assets/img/<slug>/`로 WebP 변환 |
 | `posts/<slug>.md` | 원고 데이터(머리말 + 본문). 여기를 고치고 다시 빌드한다 |
 | `posts/<slug>/` | 원본 이미지(PNG/WebP). 빌드 때 `assets/img/<slug>/`로 WebP 변환 |
-| `build.py` | WebP 최적화(최대 1280px·품질 80) · 글 HTML · 목록 · OG 이미지 · `sitemap.xml` · `robots.txt` · `rss.xml` 생성 |
+| `build.py` | WebP 최적화(최대 1280px·품질 80) · 글 HTML(섹션 목차 자동 생성) · 목록 · OG 이미지 · `sitemap.xml` · `robots.txt` · `rss.xml` 생성 |
 | `site.json` | 사이트 이름·주소·카테고리 순서·이미지 설정 |
 | `index.html` | 메인 목록(생성물) |
 | `article/<slug>/index.html` | 글 페이지(생성물) — `JSON-LD Article` + `BreadcrumbList` |
-| `assets/style.css` · `assets/app.js` | 편집 디자인 스타일 · 테마 토글 · 카테고리 필터 · 복사 버튼 |
+| `assets/style.css` · `assets/app.js` | 편집 디자인 스타일(화이트 바탕·차콜 본문·포인트 컬러 `#C93A22`·1px 헤어라인, spoqa.github.io 목록 리듬 참고) · 테마 토글 · 카테고리 필터 · 복사 버튼 |
 | `assets/img/<slug>/*.webp` | 본문용 WebP(생성물) |
 | `assets/og/` | Open Graph 대표 이미지 1200×630 — `home.png`, `<slug>.jpg`(생성물) |
 | `sitemap.xml` · `robots.txt` · `rss.xml` | 검색·구독용(생성물) |
