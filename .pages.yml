@@ -150,10 +150,29 @@ content:
         type: string
         description: 'JSON-LD 발행자·구조화 데이터에 쓰입니다. 예) 뉴랑 작업실'
       - name: categories
-        label: 카테고리 탭 순서
+        label: 카테고리 목록
         type: string
         list: true
-        description: '글이 있는 카테고리만 화면에 보입니다.'
+        description: '글 카테고리 이름 목록. 상단 메뉴에 카테고리를 넣을 때 `./?cat=카테고리명`으로 적으면 홈에서 그 카테고리만 걸러 보여 줍니다.'
+      - name: nav_links
+        label: 상단 메뉴 (우측 1줄)
+        type: object
+        list: true
+        description: '헤더 오른쪽 한 줄 메뉴. 순서 바꾸기·추가·삭제 가능. 카테고리 필터는 주소에 `./?cat=카테고리명`, 홈은 `./`, 외부 링크는 새 창 체크.'
+        fields:
+          - name: label
+            label: 메뉴 이름
+            type: string
+            required: true
+            description: '예) 전체 · POP·디자인 · 글반장'
+          - name: url
+            label: 주소
+            type: string
+            required: true
+            description: '예) ./ · ./?cat=POP·디자인 · https://newrangx.github.io/banjang/'
+          - name: external
+            label: 새 창(외부 링크)
+            type: boolean
 
 settings:
   content:

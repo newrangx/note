@@ -8,6 +8,13 @@
   "author_url": "https://newrangx.github.io/",
   "publisher": "뉴랑 작업실",
   "categories": ["굿즈 제작기", "교표 복원", "POP·디자인", "AI·만들기"],
+  "nav_links": [
+    {"label": "전체", "url": "./", "external": false},
+    {"label": "POP·디자인", "url": "./?cat=POP·디자인", "external": false},
+    {"label": "AI·만들기", "url": "./?cat=AI·만들기", "external": false},
+    {"label": "글반장", "url": "https://newrangx.github.io/banjang/", "external": true},
+    {"label": "뉴랑마켓", "url": "https://smartstore.naver.com/badgeters", "external": true}
+  ],
   "max_image_width": 1280,
   "webp_quality": 80,
   "footer_links": [

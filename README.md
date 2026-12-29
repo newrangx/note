@@ -14,7 +14,7 @@ PC 브라우저에서 파일을 직접 만지지 않고 글·제목·사진·사
 2. 왼쪽 **블로그 글** 에서 글을 고르거나 **새 글 쓰기** → 제목·주소 이름(slug)·카테고리·발행일시·요약·대표 사진을 채우고 **본문(마크다운)** 을 쓴다. 사진은 오른쪽 **사진함(Media)** 에 업로드(`posts/uploads/`)한 뒤 대표 사진은 **대표 사진** 칸에서 고르고, 본문 사진은 `![캡션](/posts/uploads/파일명.jpg "캡션 :: 출처 :: 원문링크")` 로 넣는다.
 3. **Save** 를 누르면 끝. GitHub에 커밋이 생기고 → Actions `자동 빌드`가 `python3 build.py` → `chore: auto build site [skip ci]` 커밋 → Pages 재배포까지 자동으로 돈다.
 
-- 사이트 이름·부제·설명·카테고리 순서는 **사이트 설정 (이름·설명)** 메뉴(`site.json`)에서 10초 만에 바꾼다.
+- 사이트 이름·부제·설명·카테고리 목록·**상단 메뉴(`nav_links`)**는 **사이트 설정 (이름·설명)** 메뉴(`site.json`)에서 10초 만에 바꾼다. `nav_links`는 헤더 오른쪽 1줄 메뉴이고, 카테고리 필터 링크는 주소를 `./?cat=카테고리명`으로 적으면 홈에서 그 카테고리만 걸러 보여 준다.
 - 이미지 업로드 경로는 `posts/uploads/` 이고, `build.py`는 `/posts/uploads/…` 경로와 기존 `posts/<slug>/…` 경로를 모두 읽어 `assets/img/<slug>/*.webp` 로 변환한다.
 - `.pages.yml` 의 `settings.content.merge: true` 때문에 에디터가 모르는 `site.json` 키(`url`, `author`, `footer_links` 등)는 저장해도 보존된다.
 - 자동 커밋에 `[skip ci]` 를 붙여 같은 워크플로가 다시 돌지 않는다(무한 루프 없음). GitHub Pages `main` 배포는 `[skip ci]` 와 무관하게 계속 배포된다.

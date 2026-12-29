@@ -48,12 +48,18 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 ::selection{background:var(--ink);color:var(--bg)}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
 
-/* ---------- masthead (f58149f 구조 유지) ---------- */
+/* ---------- masthead: 로고 좌측 · 메뉴+다크 토글 우측 1줄 ---------- */
 .masthead{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
-.mast-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:19px;padding-bottom:17px}
-.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;min-width:0}
+.mast-in{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:64px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;min-width:0;flex:none}
 .brand-name{font-size:23px;font-weight:800;letter-spacing:-.045em;line-height:1.1;white-space:nowrap}
 .brand-sub{font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:.02em;white-space:nowrap}
+.mast-right{display:flex;align-items:center;gap:22px;min-width:0}
+.site-nav{min-width:0}
+.site-nav-in{display:flex;align-items:center;gap:22px}
+.nav-link{flex:none;display:inline-block;padding:7px 0 5px;font-size:14.5px;font-weight:600;letter-spacing:-.01em;color:var(--muted);text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.nav-link:hover{color:var(--ink)}
+.nav-link.is-active{color:var(--ink);border-bottom-color:var(--accent)}
 .mast-tools{display:flex;align-items:center;gap:6px;flex:none}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:999px;border:1px solid var(--line);color:var(--muted);transition:color .15s,border-color .15s}
 .icon-btn:hover{color:var(--ink);border-color:var(--ink)}
@@ -61,14 +67,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .icon-btn .i-moon{display:none}
 html[data-theme="dark"] .icon-btn .i-sun{display:none}
 html[data-theme="dark"] .icon-btn .i-moon{display:block}
-
-/* category nav */
-.cats{border-top:0}
-.cats-in{display:flex;align-items:center;gap:26px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.cats-in::-webkit-scrollbar{display:none}
-.cat{flex:none;padding:12px 0 10px;font-size:15px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s}
-.cat:hover{color:var(--ink)}
-.cat.active{color:var(--ink);border-bottom-color:var(--accent)}
 
 /* ---------- home ---------- */
 .home-main{padding-bottom:8px}
@@ -203,12 +201,16 @@ html[data-theme="dark"] .toast{box-shadow:0 10px 30px -12px rgba(0,0,0,.8)}
 /* ---------- responsive ---------- */
 @media (max-width:760px){
   .wrap,.art-wrap{padding-left:20px;padding-right:20px}
-  .mast-in{padding-top:14px;padding-bottom:13px}
-  .brand{flex-direction:column;align-items:flex-start;gap:2px}
+  .mast-in{flex-wrap:wrap;gap:0 12px;min-height:0;padding-top:12px;padding-bottom:0}
+  .brand{order:1;flex:1 1 auto;flex-direction:column;align-items:flex-start;gap:2px}
   .brand-name{font-size:21px}
   .brand-sub{font-size:11.5px}
-  .cats-in{gap:22px}
-  .cat{font-size:14.5px;padding:11px 0 9px}
+  .mast-right{display:contents}
+  .mast-tools{order:2}
+  .site-nav{order:3;flex:0 0 100%;min-width:0;margin-top:2px}
+  .site-nav-in{gap:20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .site-nav-in::-webkit-scrollbar{display:none}
+  .nav-link{font-size:14.5px;padding:10px 0 9px}
   .lead{margin-top:28px}
   .lead-media{aspect-ratio:16/10}
   .lead-kicker{margin-top:20px}

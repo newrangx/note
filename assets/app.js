@@ -24,38 +24,47 @@
     });
   });
 
-  /* 카테고리 필터 (메인 목록) */
-  var cats = Array.prototype.slice.call(document.querySelectorAll('.cat[data-cat]'));
-  if (cats.length) {
-    var items = Array.prototype.slice.call(document.querySelectorAll('[data-post-cat]'));
-    var empty = document.querySelector('.empty-note');
+  /* 상단 메뉴의 카테고리 링크(?cat=) — 홈 목록 필터 + 활성 표시 */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-link[data-cat]'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('[data-post-cat]'));
+  var empty = document.querySelector('.empty-note');
+  if (navLinks.length) {
     var filter = function (cat) {
-      cats.forEach(function (c) {
-        var on = c.dataset.cat === cat;
-        c.classList.toggle('active', on);
-        c.setAttribute('aria-pressed', on ? 'true' : 'false');
+      navLinks.forEach(function (a) {
+        var on = (a.dataset.cat || '') === (cat || '');
+        a.classList.toggle('is-active', on);
+        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
+      if (!items.length) return; /* 글 상세 등 목록이 없는 페이지: 활성 표시만 맞춘다 */
       var shown = 0;
       items.forEach(function (el) {
-        var show = cat === '전체' || el.dataset.postCat === cat;
+        var show = !cat || el.dataset.postCat === cat;
         el.hidden = !show;
         if (show) shown += 1;
       });
       if (empty) empty.classList.toggle('show', shown === 0);
     };
-    cats.forEach(function (c) {
-      c.addEventListener('click', function () {
-        var cat = c.dataset.cat;
+    navLinks.forEach(function (a) {
+      a.addEventListener('click', function (ev) {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+        if (!items.length) return; /* 홈이 아니면 그냥 홈의 필터 주소로 이동 */
+        ev.preventDefault();
+        var cat = a.dataset.cat || '';
         filter(cat);
         try {
-          var url = location.pathname + (cat === '전체' ? '' : '?cat=' + encodeURIComponent(cat));
+          var url = location.pathname + (cat ? '?cat=' + encodeURIComponent(cat) : '');
           history.replaceState(null, '', url);
         } catch (e) {}
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     });
     var want = null;
     try { want = new URLSearchParams(location.search).get('cat'); } catch (e) {}
-    if (want && cats.some(function (c) { return c.dataset.cat === want; })) filter(want);
+    if (want && navLinks.some(function (a) { return (a.dataset.cat || '') === want; })) {
+      filter(want);
+    } else if (items.length) {
+      filter('');
+    }
   }
 
   /* 복사 버튼 + 토스트 */

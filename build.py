@@ -496,33 +496,67 @@ def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, o
 </head>"""
 
 
-def home_header_html():
-    cats = ["전체"] + [c for c in SITE["categories"] if c in _present_cats()]
-    btns = []
-    for c in cats:
-        active = c == "전체"
-        btns.append(
-            f'<button class="cat{" active" if active else ""}" type="button" data-cat="{esc(c)}" '
-            f'aria-pressed="{"true" if active else "false"}">{esc(c)}</button>'
-        )
+def _href_with_prefix(url, prefix):
+    """site.json의 상대 주소(./ 등)를 현재 페이지 깊이에 맞춘다. 외부 주소는 그대로."""
+    if url.startswith(("http://", "https://", "mailto:", "tel:", "#", "//")):
+        return url
+    if not prefix:
+        return url
+    if url.startswith("./"):
+        return prefix + url[2:]
+    if url.startswith("/"):
+        return prefix + url.lstrip("/")
+    return prefix + url
+
+
+def nav_html(prefix=""):
+    """상단 우측 1줄 메뉴 — site.json nav_links를 그대로 그린다.
+    로컬 주소(?cat=카테고리 포함)에는 data-cat을 붙여 홈에서 JS 필터·활성표시에 쓴다."""
+    links = []
+    for l in (SITE.get("nav_links") or []):
+        if isinstance(l, dict):
+            label = str(l.get("label") or "").strip()
+            url = str(l.get("url") or "").strip()
+            ext_flag = bool(l.get("external"))
+        else:
+            label, url, ext_flag = str(l).strip(), "", False
+        if not label or not url:
+            continue
+        is_ext = ext_flag or _is_external(url)
+        href = url if is_ext else _href_with_prefix(url, prefix)
+        target = ' target="_blank" rel="noopener"' if url.startswith(("http://", "https://")) else ""
+        attrs = ""
+        if not is_ext:
+            cat = ""
+            if "?" in url:
+                for part in url.split("?", 1)[1].split("&"):
+                    k, _, v = part.partition("=")
+                    if k == "cat":
+                        cat = unquote(v)
+            attrs = f' data-cat="{esc(cat)}"'
+        links.append(f'<a class="nav-link"{attrs} href="{esc(href)}"{target}>{esc(label)}</a>')
+    if not links:
+        return ""
+    return '<nav class="site-nav" aria-label="주요 메뉴"><div class="site-nav-in">' + "".join(links) + "</div></nav>"
+
+
+def header_html(prefix=""):
+    brand_href = prefix if prefix else "./"
     return f"""<header class="masthead">
   <div class="wrap mast-in">
-    <a class="brand" href="./" aria-label="{esc(SITE_NAME)} 홈"><span class="brand-name">{esc(SITE_NAME)}</span><span class="brand-sub">{esc(SITE_SUB)}</span></a>
-    <div class="mast-tools">{THEME_BTN}</div>
+    <a class="brand" href="{esc(brand_href)}" aria-label="{esc(SITE_NAME)} 홈"><span class="brand-name">{esc(SITE_NAME)}</span><span class="brand-sub">{esc(SITE_SUB)}</span></a>
+    <div class="mast-right">{nav_html(prefix)}<div class="mast-tools">{THEME_BTN}</div></div>
   </div>
-  <nav class="cats" aria-label="카테고리"><div class="wrap cats-in">
-    {''.join(btns)}
-  </div></nav>
 </header>"""
+
+
+def home_header_html():
+    return header_html("")
 
 
 def article_header_html():
-    return f"""<header class="masthead">
-  <div class="wrap mast-in">
-    <a class="brand" href="../../" aria-label="{esc(SITE_NAME)} 홈"><span class="brand-name">{esc(SITE_NAME)}</span><span class="brand-sub">{esc(SITE_SUB)}</span></a>
-    <div class="mast-tools">{THEME_BTN}</div>
-  </div>
-</header>"""
+    return header_html("../../")
+
 
 
 def _is_external(href):
