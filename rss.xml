@@ -6,7 +6,31 @@
     <description>디자인, 굿즈 제작 과정, 홍보·마케팅 실험과 일상에서 건진 유용한 정보를 담는 뉴랑 작업실입니다.</description>
     <language>ko</language>
     <atom:link href="https://newrangx.github.io/newrang-journal/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Tue, 29 Dec 2026 09:00:00 +0900</lastBuildDate>
+    <lastBuildDate>Tue, 29 Dec 2026 16:30:00 +0900</lastBuildDate>
+    <item>
+      <title>타로·사주·띠·별자리로 오늘의 문장 고르기 — 글반장 새 기능</title>
+      <link>https://newrangx.github.io/newrang-journal/article/fortune-sentence/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/newrang-journal/article/fortune-sentence/</guid>
+      <pubDate>Tue, 29 Dec 2026 16:30:00 +0900</pubDate>
+      <category>AI·만들기</category>
+      <description>2016년부터 모아 온 2,898문장에서 사주·띠·별자리·타로 78장으로 오늘의 결을 정해 한 문장을 고른다. 회원가입 없이 무료, 입력은 몇 칸이면 끝. 화면과 이용 방법을 정리했다.</description>
+    </item>
+    <item>
+      <title>타로 78장, 웹사이트에서는 이렇게 섞인다</title>
+      <link>https://newrangx.github.io/newrang-journal/article/tarot-78-cards/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/newrang-journal/article/tarot-78-cards/</guid>
+      <pubDate>Tue, 29 Dec 2026 16:20:00 +0900</pubDate>
+      <category>AI·만들기</category>
+      <description>1909년 라이더-웨이트 덱 78장이 웹사이트 화면에서 섞여 오늘의 문장으로 이어지는 과정. 피셔–예이츠 셔플, 카드 한 줄 해석, 글반장 타로 기능 이야기.</description>
+    </item>
+    <item>
+      <title>오늘의 운세는 언제부터 — 1930년 신문 칼럼에서 앱까지</title>
+      <link>https://newrangx.github.io/newrang-journal/article/fortune-origin/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/newrang-journal/article/fortune-origin/</guid>
+      <pubDate>Tue, 29 Dec 2026 16:10:00 +0900</pubDate>
+      <category>AI·만들기</category>
+      <description>1930년 영국 『선데이 익스프레스』 별자리 칼럼, 바빌로니아·십이지·사주·토정비결, 2026년 점테크와 해외 사례까지. 오늘의 운세의 기원과 띠·사주·타로·별자리의 차이를 확인된 출처로 정리했다.</description>
+    </item>
     <item>
       <title>김밥집 둥근 글씨, 원래 미국 슈퍼마켓에서 시작됐다</title>
       <link>https://newrangx.github.io/newrang-journal/article/pop-lettering-origin/</link>

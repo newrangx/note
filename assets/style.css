@@ -249,3 +249,5 @@ html[data-theme="dark"] .toast{box-shadow:0 10px 30px -12px rgba(0,0,0,.8)}
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;scroll-behavior:auto!important}
 }
+/* 긴 URL이 본문 폭을 넘지 않게 (참고 자료 목록·주소 문단) */
+.post-sec p,.post-sec li{overflow-wrap:anywhere}
