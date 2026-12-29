@@ -1,0 +1,743 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+뉴랑 저널 — 정적 블로그 빌더
+------------------------------------------------------------
+posts/<slug>.md  +  posts/<slug>/*  (원고·원본 이미지)
+        ↓  python3 build.py
+index.html · article/<slug>/index.html
+assets/img/<slug>/*.webp (WebP 최적화) · assets/og/* (OG 이미지)
+sitemap.xml · robots.txt · rss.xml
+
+원고 문법 (posts/<slug>.md)
+  --- (머리말: title, slug, category, date, description, dek, hero, hero_alt,
+       hero_caption, hero_credit, hero_position, tags, cta_label, cta_url,
+       cta_note, fineprint) ---
+  ## 01 정의 — 섹션 제목
+  ![대체텍스트](파일명 "캡션 :: 출처·라이선스 :: 원문링크")
+  일반 문단은 빈 줄로 구분 · - 목록 · > 인용(첫 줄 = 본문, 다음 줄 = 설명)
+  :::copy title="박스 제목" button="버튼 이름"  …복사할 텍스트…  :::
+"""
+import html
+import json
+import re
+import sys
+import xml.sax.saxutils as saxutils
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+POSTS_DIR = ROOT / "posts"
+IMG_OUT = ROOT / "assets" / "img"
+OG_OUT = ROOT / "assets" / "og"
+ART_OUT = ROOT / "article"
+
+KST = timezone(timedelta(hours=9))
+SITE = json.loads((ROOT / "site.json").read_text("utf-8"))
+SITE_URL = SITE["url"].rstrip("/") + "/"
+SITE_NAME = SITE["name"]
+SITE_SUB = SITE["subtitle"]
+SITE_DESC = SITE["description"]
+MAXW = int(SITE.get("max_image_width", 1280))
+QUALITY = int(SITE.get("webp_quality", 80))
+
+THEME_BTN = (
+    '<button class="icon-btn" type="button" data-theme-toggle aria-label="다크 모드로 보기" '
+    'aria-pressed="false" title="다크 모드로 보기">'
+    '<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/>'
+    '<path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2'
+    'M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/></svg>'
+    '<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>'
+    "</button>"
+)
+
+FAVICON_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
+    "<rect width='64' height='64' rx='13' fill='#18181B'/>"
+    "<text x='32' y='45' font-size='34' font-weight='800' font-family='sans-serif' "
+    "text-anchor='middle' fill='#fff'>뉴</text></svg>"
+)
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def favicon_uri():
+    from urllib.parse import quote
+    return "data:image/svg+xml," + quote(FAVICON_SVG, safe="")
+
+
+# ---------------------------------------------------------------- front matter
+def parse_front_matter(text):
+    text = text.replace("\r\n", "\n")
+    if not text.startswith("---"):
+        raise ValueError("front matter 가 없습니다")
+    _, fm, body = text.split("---", 2)
+    meta = {}
+    for line in fm.strip("\n").split("\n"):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        k, _, v = line.partition(":")
+        k, v = k.strip(), v.strip()
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+            v = v[1:-1]
+        meta[k] = v
+    meta["tags"] = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
+    dt = datetime.strptime(meta["date"], "%Y-%m-%d %H:%M").replace(tzinfo=KST)
+    meta["dt"] = dt
+    meta.setdefault("slug", "")
+    return meta, body.lstrip("\n")
+
+
+def load_posts():
+    posts = []
+    for p in sorted(POSTS_DIR.glob("*.md")):
+        meta, body = parse_front_matter(p.read_text("utf-8"))
+        if not meta.get("slug"):
+            meta["slug"] = p.stem
+        meta["file"] = p
+        meta["body"] = body
+        posts.append(meta)
+    posts.sort(key=lambda m: m["dt"], reverse=True)
+    return posts
+
+
+# ---------------------------------------------------------------- images
+_img_cache = {}
+_used = {}
+
+
+def optimize_image(slug, src_name):
+    key = (slug, src_name)
+    if key in _img_cache:
+        _used.setdefault(slug, set()).add(_img_cache[key][0])
+        return _img_cache[key]
+    src = POSTS_DIR / slug / src_name
+    if not src.exists():
+        raise SystemExit(f"[오류] 이미지 없음: {src}")
+    out = IMG_OUT / slug / (Path(src_name).stem + ".webp")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    from PIL import Image
+    with Image.open(src) as im:
+        w, h = im.size
+        if w > MAXW:
+            nh = round(h * MAXW / w)
+            im = im.resize((MAXW, nh), Image.LANCZOS)
+            w, h = MAXW, nh
+        if im.mode in ("RGBA", "LA", "P"):
+            im = im.convert("RGBA")
+        else:
+            im = im.convert("RGB")
+        im.save(out, "WEBP", quality=QUALITY, method=6)
+    info = (out.name, w, h, out.stat().st_size)
+    _img_cache[key] = info
+    _used.setdefault(slug, set()).add(out.name)
+    return info
+
+
+def img_url(slug, name):
+    return f"{SITE_URL}assets/img/{slug}/{name}"
+
+
+# ---------------------------------------------------------------- markdown-ish renderer
+FIG_RE = re.compile(r'^!\[(?P<alt>.*)\]\((?P<src>.+?)\s+"(?P<title>.*)"\)\s*$')
+FIG_PLAIN_RE = re.compile(r"^!\[(?P<alt>.*)\]\((?P<src>\S+)\)\s*$")
+SEC_RE = re.compile(r"^##\s+(?:(\d{2})\s+)?(.+?)\s+[—–]\s+(.+)$")
+
+
+def fig_html(slug, alt, src, title, prefix="../../"):
+    parts = [x.strip() for x in title.split(" :: ")] if title else []
+    cap = parts[0] if parts and parts[0] else alt
+    credit = parts[1] if len(parts) > 1 else ""
+    link = parts[2] if len(parts) > 2 else ""
+    name, w, h, _ = optimize_image(slug, src)
+    if h > w:
+        style = ' style="max-width:440px"'
+    elif w < 720:
+        style = f' style="max-width:{w}px"'
+    else:
+        style = ""
+    tag = '<span class="fig-tag">AI 연출</span>' if credit.startswith("AI 연출") else ""
+    credit_html = f'<span class="src"> · {esc(credit)}</span>' if credit else ""
+    link_html = (
+        f' <a class="src-link" href="{esc(link)}" target="_blank" rel="noopener nofollow">원문 ↗</a>'
+        if link else ""
+    )
+    return (
+        f'<figure class="fig"{style}>'
+        f'<img src="{prefix}assets/img/{slug}/{name}" alt="{esc(alt)}" width="{w}" height="{h}" '
+        f'loading="lazy" decoding="async">'
+        f"<figcaption>{tag}<span class=\"cap-t\">{esc(cap)}</span>{credit_html}{link_html}</figcaption>"
+        f"</figure>"
+    )
+
+
+def render_body(slug, body):
+    """본문 → (섹션 HTML, 사진 수, 읽기 분량 문자수)"""
+    lines = body.split("\n")
+    out = []
+    extra_text_len = 0
+    fig_count = 0
+    para, para_chars = [], 0
+    open_section = False
+    prompt_idx = 0
+    i, n = 0, len(lines)
+
+    def flush_para():
+        nonlocal para, para_chars
+        if para:
+            text = " ".join(x.strip() for x in para)
+            out.append(f"<p>{esc(text)}</p>")
+            para = []
+        para_chars = 0
+
+    while i < n:
+        line = lines[i]
+        stripped = line.strip()
+
+        if not stripped:
+            flush_para()
+            i += 1
+            continue
+
+        if stripped.startswith(":::copy"):
+            flush_para()
+            attrs = dict(re.findall(r'(\w+)="(.*?)"', stripped))
+            title = attrs.get("title", "복사용 텍스트")
+            button = attrs.get("button", "복사")
+            prompt_idx += 1
+            pid = f"prompt-{prompt_idx}"
+            block = []
+            i += 1
+            while i < n and lines[i].strip() != ":::":
+                block.append(lines[i])
+                i += 1
+            i += 1
+            content = "\n".join(block).strip("\n")
+            content = re.sub(r"\n{3,}", "\n\n", content)
+            extra_text_len += len(re.sub(r"\s", "", content))
+            out.append(
+                f'<div class="prompt"><div class="prompt-hd">'
+                f'<span class="prompt-title">{esc(title)}</span>'
+                f'<button class="copy-btn" type="button" data-copy="#{pid}" '
+                f'aria-label="{esc(button)}">{esc(button)}</button></div>'
+                f'<pre id="{pid}" tabindex="0">{esc(content)}</pre></div>'
+            )
+            continue
+
+        if stripped.startswith("## "):
+            flush_para()
+            if open_section:
+                out.append("</section>")
+            m = SEC_RE.match(stripped)
+            if m:
+                no, kicker, title = m.group(1) or "", m.group(2).strip(), m.group(3).strip()
+                top = (
+                    '<div class="sec-top">'
+                    + (f'<span class="sec-no">{esc(no)}</span>' if no else "")
+                    + f'<span class="sec-kicker">{esc(kicker)}</span></div>'
+                )
+                out.append(f'<section class="post-sec">{top}<h2>{esc(title)}</h2>')
+                extra_text_len += len(re.sub(r"\s", "", kicker + title))
+            else:
+                out.append(f'<section class="post-sec"><h2>{esc(stripped[3:])}</h2>')
+                extra_text_len += len(re.sub(r"\s", "", stripped[3:]))
+            open_section = True
+            i += 1
+            continue
+
+        m = FIG_RE.match(stripped)
+        if m:
+            flush_para()
+            out.append(fig_html(slug, m.group("alt"), m.group("src"), m.group("title")))
+            fig_count += 1
+            i += 1
+            continue
+        m = FIG_PLAIN_RE.match(stripped)
+        if m:
+            flush_para()
+            out.append(fig_html(slug, m.group("alt"), m.group("src"), ""))
+            fig_count += 1
+            i += 1
+            continue
+
+        if stripped.startswith(">"):
+            flush_para()
+            q = []
+            while i < n and lines[i].strip().startswith(">"):
+                q.append(lines[i].strip()[1:].strip())
+                i += 1
+            q = [x for x in q if x]
+            main_q = q[0] if q else ""
+            sub_q = " ".join(q[1:]) if len(q) > 1 else ""
+            extra_text_len += len(re.sub(r"\s", "", "".join(q)))
+            out.append(
+                '<blockquote class="quote">'
+                + (f'<p class="q-main">{esc(main_q)}</p>' if main_q else "")
+                + (f'<p class="q-sub">{esc(sub_q)}</p>' if sub_q else "")
+                + "</blockquote>"
+            )
+            continue
+
+        if stripped.startswith("- "):
+            flush_para()
+            items = []
+            while i < n and lines[i].strip().startswith("- "):
+                txt = lines[i].strip()[2:].strip()
+                items.append(txt)
+                extra_text_len += len(re.sub(r"\s", "", txt))
+                i += 1
+            out.append("<ul>" + "".join(f"<li>{esc(t)}</li>" for t in items) + "</ul>")
+            continue
+
+        if not para and stripped.startswith("### "):
+            out.append(f"<h3>{esc(stripped[4:])}</h3>")
+            extra_text_len += len(re.sub(r"\s", "", stripped[4:]))
+            i += 1
+            continue
+
+        para.append(stripped)
+        extra_text_len += len(re.sub(r"\s", "", stripped))
+        i += 1
+
+    flush_para()
+    if open_section:
+        out.append("</section>")
+    return "\n".join(out), fig_count, extra_text_len
+
+
+# ---------------------------------------------------------------- page shell
+def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, og_alt, css_href, jsonld=None):
+    ld = ""
+    if jsonld is not None:
+        raw = json.dumps(jsonld, ensure_ascii=False, separators=(",", ":"))
+        raw = raw.replace("</", "<\\/")
+        ld = f'\n<script type="application/ld+json">{raw}</script>'
+    return f"""<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(desc)}">
+<link rel="canonical" href="{esc(canonical)}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="author" content="{esc(SITE['author'])}">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
+<meta property="og:site_name" content="{esc(SITE_NAME)}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="{og_type}">
+<meta property="og:title" content="{esc(og_title)}">
+<meta property="og:description" content="{esc(desc)}">
+<meta property="og:url" content="{esc(canonical)}">
+<meta property="og:image" content="{esc(og_image)}">
+<meta property="og:image:width" content="{og_w}">
+<meta property="og:image:height" content="{og_h}">
+<meta property="og:image:alt" content="{esc(og_alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(og_title)}">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="{esc(og_image)}">
+<link rel="alternate" type="application/rss+xml" title="{esc(SITE_NAME)} RSS" href="{esc(SITE_URL)}rss.xml">
+<link rel="icon" href="{favicon_uri()}">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="{css_href}">
+<script>(function(){{try{{var t=localStorage.getItem('nrj-theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t;}}catch(e){{}}}})();</script>{ld}
+</head>"""
+
+
+def home_header_html():
+    cats = ["전체"] + [c for c in SITE["categories"] if c in _present_cats()]
+    btns = []
+    for c in cats:
+        active = c == "전체"
+        btns.append(
+            f'<button class="cat{" active" if active else ""}" type="button" data-cat="{esc(c)}" '
+            f'aria-pressed="{"true" if active else "false"}">{esc(c)}</button>'
+        )
+    return f"""<header class="masthead">
+  <div class="wrap mast-in">
+    <a class="brand" href="./" aria-label="{esc(SITE_NAME)} 홈"><span class="brand-name">{esc(SITE_NAME)}</span><span class="brand-sub">{esc(SITE_SUB)}</span></a>
+    <div class="mast-tools">{THEME_BTN}</div>
+  </div>
+  <nav class="cats" aria-label="카테고리"><div class="wrap cats-in">
+    {''.join(btns)}
+  </div></nav>
+</header>"""
+
+
+def article_header_html():
+    return f"""<header class="masthead">
+  <div class="wrap mast-in">
+    <a class="brand" href="../../" aria-label="{esc(SITE_NAME)} 홈"><span class="brand-name">{esc(SITE_NAME)}</span><span class="brand-sub">{esc(SITE_SUB)}</span></a>
+    <div class="mast-tools">{THEME_BTN}</div>
+  </div>
+</header>"""
+
+
+def footer_html(prefix=""):
+    links = "".join(
+        f'<a href="{prefix}{esc(l["href"])}">{esc(l["label"])}</a>' for l in SITE.get("footer_links", [])
+    )
+    year = datetime.now(KST).year
+    return f"""<footer class="site-foot">
+  <div class="wrap foot-in">
+    <span><span class="foot-brand">{esc(SITE_NAME)}</span> · {esc(SITE['publisher'])} © {year}</span>
+    <span class="foot-links">{links}</span>
+  </div>
+</footer>
+<div class="toast" role="status" aria-live="polite"></div>"""
+
+
+_posts_cache = None
+
+
+def _present_cats():
+    return {p["category"] for p in _posts_cache}
+
+
+def date_dot(dt):
+    return f"{dt.year}. {dt.month:02d}. {dt.day:02d}"
+
+
+def read_minutes(p):
+    return p.get("_read_min", 1)
+
+
+# ---------------------------------------------------------------- home
+def build_home(posts):
+    lead, rest = posts[0], posts[1:]
+    hero_name, hw, hh, _ = optimize_image(lead["slug"], lead["hero"])
+    pos = lead.get("hero_position", "50% 50%")
+    lead_html = f"""  <article class="lead" data-post-cat="{esc(lead['category'])}">
+    <a href="article/{lead['slug']}/">
+      <div class="lead-media"><img class="lead-img" src="assets/img/{lead['slug']}/{hero_name}" alt="{esc(lead.get('hero_alt', lead['title']))}" width="{hw}" height="{hh}" loading="eager" fetchpriority="high" decoding="async" style="object-position:{esc(pos)}"></div>
+      <span class="lead-kicker">{esc(lead['category'])}</span>
+      <h2 class="lead-title">{esc(lead['title'])}</h2>
+      <p class="lead-dek">{esc(lead.get('dek', lead['description']))}</p>
+      <p class="meta"><span>{date_dot(lead['dt'])}</span><span>읽는 데 약 {read_minutes(lead)}분</span></p>
+    </a>
+  </article>"""
+
+    items = []
+    for p in rest:
+        name, w, h, _ = optimize_image(p["slug"], p["hero"])
+        items.append(f"""    <article class="post-item" data-post-cat="{esc(p['category'])}">
+      <a href="article/{p['slug']}/">
+        <div class="item-media"><img class="item-thumb" src="assets/img/{p['slug']}/{name}" alt="{esc(p.get('hero_alt', p['title']))}" width="{w}" height="{h}" loading="lazy" decoding="async" style="object-position:{esc(p.get('hero_position', '50% 50%'))}"></div>
+        <div class="item-body">
+          <span class="item-kicker">{esc(p['category'])}</span>
+          <h3 class="item-title">{esc(p['title'])}</h3>
+          <p class="item-dek">{esc(p.get('dek', p['description']))}</p>
+          <p class="meta"><span>{date_dot(p['dt'])}</span><span>읽는 데 약 {read_minutes(p)}분</span></p>
+        </div>
+      </a>
+    </article>""")
+    list_html = ""
+    if items:
+        list_html = '  <section class="post-list" aria-label="최신 글">\n' + "\n".join(items) + "\n  </section>"
+
+    canonical = SITE_URL
+    og_image = f"{SITE_URL}assets/og/home.png"
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "Blog",
+        "name": SITE_NAME,
+        "alternateName": "newrang-journal",
+        "url": SITE_URL,
+        "description": SITE_DESC,
+        "inLanguage": "ko",
+        "publisher": {"@type": "Organization", "name": SITE["publisher"]},
+        "blogPost": [
+            {
+                "@type": "BlogPosting",
+                "headline": p["title"],
+                "url": f"{SITE_URL}article/{p['slug']}/",
+                "datePublished": p["dt"].isoformat(),
+                "image": img_url(p["slug"], optimize_image(p["slug"], p["hero"])[0]),
+            }
+            for p in posts
+        ],
+    }
+    title = f"{SITE_NAME} — {SITE_SUB}"
+    head = head_html(
+        title, SITE_DESC, canonical, "website", title, og_image, 1200, 630,
+        f"{SITE_NAME} — {SITE_SUB}", "assets/style.css", jsonld,
+    )
+    return f"""{head}
+<body>
+{home_header_html()}
+<main class="wrap home-main">
+{lead_html}
+{list_html}
+  <p class="empty-note">이 카테고리의 글은 아직 없습니다.</p>
+</main>
+{footer_html('')}
+<script src="assets/app.js"></script>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- article
+def build_article(p):
+    slug = p["slug"]
+    hero_name, hw, hh, _ = optimize_image(slug, p["hero"])
+    body_html, fig_count, chars = render_body(slug, p["body"])
+    photos = fig_count + 1
+    minutes = max(1, round((chars + len(p.get("dek", ""))) / 600))
+    p["_read_min"] = minutes
+    pos = p.get("hero_position", "50% 50%")
+    hcap = p.get("hero_caption", "")
+    hcredit = p.get("hero_credit", "")
+    htag = '<span class="fig-tag">AI 연출</span>' if hcredit.startswith("AI 연출") else ""
+    hero = f"""<figure class="hero">
+  <div class="hero-media"><img src="../../assets/img/{slug}/{hero_name}" alt="{esc(p.get('hero_alt', p['title']))}" width="{hw}" height="{hh}" fetchpriority="high" decoding="async" style="object-position:{esc(pos)}"></div>
+  <figcaption>{htag}<span class="cap-t">{esc(hcap)}</span><span class="src"> · {esc(hcredit)}</span></figcaption>
+</figure>""" if (hcap or hcredit) else ""
+
+    tags = "".join(f'<span class="tag">#{esc(t)}</span>' for t in p.get("tags", []))
+    fine = f'<p class="fineprint">{esc(p["fineprint"])}</p>' if p.get("fineprint") else ""
+    cta = ""
+    if p.get("cta_url"):
+        cta = f"""<div class="cta">
+  <a class="cta-btn" href="{esc(p['cta_url'])}" target="_blank" rel="noopener">{esc(p.get('cta_label', '바로 보기 →'))}</a>
+  {f'<p class="cta-note">{esc(p["cta_note"])}</p>' if p.get('cta_note') else ''}
+</div>"""
+
+    canonical = f"{SITE_URL}article/{slug}/"
+    og_image = f"{SITE_URL}assets/og/{slug}.jpg"
+    title = f"{p['title']} — {SITE_NAME}"
+    meta_line = (
+        f"<span>{date_dot(p['dt'])}</span><span>{esc(SITE['author'])}</span>"
+        f"<span>읽는 데 약 {minutes}분</span><span>사진 {photos}장</span>"
+    )
+    jsonld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Article",
+                "headline": p["title"],
+                "description": p["description"],
+                "image": [img_url(slug, hero_name), og_image],
+                "datePublished": p["dt"].isoformat(),
+                "dateModified": p["dt"].isoformat(),
+                "author": {"@type": "Person", "name": SITE["author"], "url": SITE.get("author_url", SITE_URL)},
+                "publisher": {"@type": "Organization", "name": SITE["publisher"]},
+                "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
+                "articleSection": p["category"],
+                "keywords": ", ".join(p.get("tags", [])),
+                "inLanguage": "ko",
+                "isAccessibleForFree": True,
+                "isPartOf": {"@type": "Blog", "name": SITE_NAME, "url": SITE_URL},
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": SITE_NAME, "item": SITE_URL},
+                    {"@type": "ListItem", "position": 2, "name": p["category"], "item": f"{SITE_URL}?cat=" + p["category"]},
+                    {"@type": "ListItem", "position": 3, "name": p["title"], "item": canonical},
+                ],
+            },
+        ],
+    }
+    head = head_html(
+        title, p["description"], canonical, "article", p["title"], og_image, 1200, 630,
+        p.get("hero_alt", p["title"]), "../../assets/style.css", jsonld,
+    )
+    return f"""{head}
+<body>
+{article_header_html()}
+<main class="art-wrap">
+  <article>
+    <header class="art-head">
+      <span class="kicker">{esc(p['category'])}</span>
+      <h1>{esc(p['title'])}</h1>
+      <p class="art-dek">{esc(p.get('dek', p['description']))}</p>
+      <p class="art-meta">{meta_line}</p>
+    </header>
+    {hero}
+    <div class="art-body">
+{body_html}
+    </div>
+    <footer class="art-foot">
+      <div class="tags">{tags}</div>
+      {fine}
+      {cta}
+    </footer>
+  </article>
+</main>
+{footer_html('../../')}
+<script src="../../assets/app.js"></script>
+</body>
+</html>
+"""
+
+
+# ---------------------------------------------------------------- og images · rss · sitemap · robots
+def make_og_images(posts):
+    from PIL import Image
+    OG_OUT.mkdir(parents=True, exist_ok=True)
+    # 글별: 대표 이미지 1200×630 크롭
+    for p in posts:
+        slug = p["slug"]
+        src = IMG_OUT / slug / (Path(p["hero"]).stem + ".webp")
+        with Image.open(src) as im:
+            im = im.convert("RGB")
+            w, h = im.size
+            target_ratio = 1200 / 630
+            if w / h > target_ratio:
+                nw = round(h * target_ratio)
+                x0 = (w - nw) // 2
+                im = im.crop((x0, 0, x0 + nw, h))
+            else:
+                nh = round(w / target_ratio)
+                y0 = 0 if p.get("hero_position", "").startswith("50% 0") else (h - nh) // 2
+                im = im.crop((0, y0, w, y0 + nh))
+            im = im.resize((1200, 630), Image.LANCZOS)
+            im.save(OG_OUT / f"{slug}.jpg", "JPEG", quality=86, optimize=True)
+
+
+def make_home_og():
+    from PIL import Image, ImageDraw, ImageFont
+    font_dirs = [ROOT.parent / ".fonts", Path("/workspace/.fonts"), ROOT / "fonts"]
+    def font(name, size):
+        for d in font_dirs:
+            f = d / name
+            if f.exists():
+                return ImageFont.truetype(str(f), size)
+        return None
+    fx = font("Pretendard-ExtraBold.otf", 132)
+    fb = font("Pretendard-Bold.otf", 34)
+    fr = font("Pretendard-Regular.otf", 24)
+    if not (fx and fb and fr):
+        print("[알림] Pretendard 글꼴이 없어 홈 OG 이미지는 건너뜁니다.")
+        return
+    W, H = 1200, 630
+    im = Image.new("RGB", (W, H), "#FFFFFF")
+    d = ImageDraw.Draw(im)
+    left = 80
+    d.text((left, 148), SITE_NAME, font=fx, fill="#18181B")
+    d.text((left, 322), SITE_SUB, font=fb, fill="#6B7280")
+    d.line([(left, 470), (W - left, 470)], fill="#E5E7EB", width=2)
+    d.text((left, 496), "newrangx.github.io/newrang-journal", font=fr, fill="#9CA3AF")
+    d.text((W - left - 150, 498), "2026", font=fr, fill="#9CA3AF")
+    OG_OUT.mkdir(parents=True, exist_ok=True)
+    im.save(OG_OUT / "home.png", "PNG", optimize=True)
+
+
+def rfc822(dt):
+    return dt.strftime("%a, %d %b %Y %H:%M:%S %z")
+
+
+def build_rss(posts):
+    items = []
+    for p in posts:
+        link = f"{SITE_URL}article/{p['slug']}/"
+        items.append(
+            "    <item>\n"
+            f"      <title>{saxutils.escape(p['title'])}</title>\n"
+            f"      <link>{link}</link>\n"
+            f'      <guid isPermaLink="true">{link}</guid>\n'
+            f"      <pubDate>{rfc822(p['dt'])}</pubDate>\n"
+            f"      <category>{saxutils.escape(p['category'])}</category>\n"
+            f"      <description>{saxutils.escape(p['description'])}</description>\n"
+            "    </item>"
+        )
+    latest = posts[0]["dt"]
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n'
+        "  <channel>\n"
+        f"    <title>{saxutils.escape(SITE_NAME)}</title>\n"
+        f"    <link>{SITE_URL}</link>\n"
+        f"    <description>{saxutils.escape(SITE_DESC)}</description>\n"
+        "    <language>ko</language>\n"
+        f'    <atom:link href="{SITE_URL}rss.xml" rel="self" type="application/rss+xml"/>\n'
+        f"    <lastBuildDate>{rfc822(latest)}</lastBuildDate>\n"
+        + "\n".join(items)
+        + "\n  </channel>\n</rss>\n"
+    )
+
+
+def build_sitemap(posts):
+    urls = [
+        f"  <url>\n    <loc>{SITE_URL}</loc>\n    <lastmod>{posts[0]['dt'].date().isoformat()}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>"
+    ]
+    for p in posts:
+        urls.append(
+            f"  <url>\n    <loc>{SITE_URL}article/{p['slug']}/</loc>\n"
+            f"    <lastmod>{p['dt'].date().isoformat()}</lastmod>\n"
+            "    <changefreq>monthly</changefreq>\n    <priority>0.8</priority>\n  </url>"
+        )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(urls)
+        + "\n</urlset>\n"
+    )
+
+
+def build_robots():
+    return (
+        "User-agent: *\nAllow: /\n\n"
+        f"Sitemap: {SITE_URL}sitemap.xml\n"
+    )
+
+
+# ---------------------------------------------------------------- main
+def main():
+    global _posts_cache
+    posts = load_posts()
+    if not posts:
+        raise SystemExit("posts/ 에 .md 원고가 없습니다")
+    _posts_cache = posts
+
+    # 1) 글 HTML + 이미지 (읽기 시간 먼저 계산되도록 두 번 훑는다)
+    for p in posts:
+        optimize_image(p["slug"], p["hero"])
+        _, fig_count, chars = render_body(p["slug"], p["body"])
+        p["_read_min"] = max(1, round((chars + len(p.get("dek", ""))) / 600))
+
+    home = build_home(posts)
+    (ROOT / "index.html").write_text(home, "utf-8")
+
+    for p in posts:
+        slug = p["slug"]
+        html_text = build_article(p)
+        outdir = ART_OUT / slug
+        outdir.mkdir(parents=True, exist_ok=True)
+        (outdir / "index.html").write_text(html_text, "utf-8")
+
+    # 사용하지 않는 생성 이미지 정리
+    for slug, used in _used.items():
+        d = IMG_OUT / slug
+        for f in d.glob("*.webp"):
+            if f.name not in used:
+                f.unlink()
+
+    make_og_images(posts)
+    make_home_og()
+
+    (ROOT / "sitemap.xml").write_text(build_sitemap(posts), "utf-8")
+    (ROOT / "rss.xml").write_text(build_rss(posts), "utf-8")
+    (ROOT / "robots.txt").write_text(build_robots(), "utf-8")
+
+    # 보고
+    print(f"빌드 완료 — 글 {len(posts)}편")
+    for p in posts:
+        imgs = sorted((IMG_OUT / p['slug']).glob('*.webp'))
+        tot = sum(f.stat().st_size for f in imgs)
+        print(f"  · {p['slug']}: 사진 {len(imgs)}장 / {tot/1024:.0f} KB / 읽기 약 {p['_read_min']}분")
+    total = sum(f.stat().st_size for f in ROOT.rglob('*') if f.is_file() and '.git' not in f.parts)
+    print(f"  전체 저장소(생성물 포함): {total/1024/1024:.2f} MB")
+
+
+if __name__ == "__main__":
+    main()
