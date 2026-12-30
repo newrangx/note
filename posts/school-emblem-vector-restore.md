@@ -17,8 +17,8 @@ cta_label: 문의하기
 cta_url: "mailto:hi@newr.kr"
 cta_note: 교표 복원 문의는 뉴랑 디자인 메일로 받습니다.
 related:
+  - dolma-elementary-emblem
   - certificate-2000-years
-  - custom-ppt-design-guide
 fineprint: 사진 10장. 하원초·돌마초 교표 복원 이미지는 뉴랑 디자인 제작물이며, 각 학교 홈페이지 공개 교표를 기준으로 복원했습니다.
 ---
 

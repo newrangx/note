@@ -6,7 +6,39 @@
     <description>디자인, 굿즈 제작 과정, 홍보·마케팅 실험과 일상에서 건진 유용한 정보를 담는 뉴랑 작업실입니다.</description>
     <language>ko</language>
     <atom:link href="https://newrangx.github.io/note/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Tue, 29 Dec 2026 19:20:00 +0900</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 14:30:00 +0900</lastBuildDate>
+    <item>
+      <title>인스타 포토마그넷 주문제작 — 54×78mm, 원하는 문구만 입력하면 됩니다</title>
+      <link>https://newrangx.github.io/note/article/insta-photo-magnet/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/insta-photo-magnet/</guid>
+      <pubDate>Wed, 30 Dec 2026 14:30:00 +0900</pubDate>
+      <category>굿즈 제작기</category>
+      <description>인스타그램 피드를 그대로 담은 54×78mm 포토마그넷입니다. 신용카드 사이즈에 앱손 포토전용지 인쇄, 비닐코팅과 철판받침, 고무자석을 더했습니다. 주문할 때 적어 주는 프로필 이미지·계정명·메인 사진·문구와 태그 기준을 정리했습니다.</description>
+    </item>
+    <item>
+      <title>당기세요 &amp; 미세요. 밀당 프린트 A4 사이즈</title>
+      <link>https://newrangx.github.io/note/article/mildang-print-a4/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/mildang-print-a4/</guid>
+      <pubDate>Wed, 30 Dec 2026 14:20:00 +0900</pubDate>
+      <category>굿즈 제작기</category>
+      <description>'당기세요', '미세요' 뻔한 문구를 '당'과 '밀' 한 글자로 줄여 만든 문 앞 안내 포스터입니다. A4로 프린트해서 문에 바로 붙일 수 있고, A4 한 장에 미세요와 당기세요 두 개를 같이 뽑을 수도 있습니다.</description>
+    </item>
+    <item>
+      <title>돌마초등학교 교표 고해상도 파일 제작 — 월계관 색상 표준화와 자간 보정</title>
+      <link>https://newrangx.github.io/note/article/dolma-elementary-emblem/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/dolma-elementary-emblem/</guid>
+      <pubDate>Wed, 30 Dec 2026 14:10:00 +0900</pubDate>
+      <category>교표 복원</category>
+      <description>1934년 설립인가를 받은 경기도 성남시 분당 돌마초등학교 교표를 일러스트 벡터 파일로 제작했습니다. 저화질에서 여러 색으로 보이던 월계관을 표준화하고 '돌'의 세로 간격과 테두리 회색을 조정한 과정입니다.</description>
+    </item>
+    <item>
+      <title>신해운대역 스탬프 — 해운대역 도안에서 역 이름을 바꾼 기록</title>
+      <link>https://newrangx.github.io/note/article/sinhaeundae-stamp/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/sinhaeundae-stamp/</guid>
+      <pubDate>Wed, 30 Dec 2026 14:00:00 +0900</pubDate>
+      <category>굿즈 제작기</category>
+      <description>부산 해운대구 신해운대역 스탬프를 벡터 파일로 만들었습니다. 해운대역 도안을 골랐다가 배경에 박힌 역 이름을 보고 신해운대역으로 급하게 수정한 작업 기록입니다.</description>
+    </item>
     <item>
       <title>종이상장의 역사 2,000년 — 로마 청동판에서 조선 홍패, 냉장고 자석상장까지</title>
       <link>https://newrangx.github.io/note/article/certificate-2000-years/</link>
@@ -86,6 +118,14 @@
       <pubDate>Tue, 29 Dec 2026 08:00:00 +0900</pubDate>
       <category>AI·만들기</category>
       <description>프롬프트 하나를 복사해 ChatGPT·Gemini·Claude에 붙여 넣고 {학년}·{약점 단원}·{보상 테마} 세 칸만 바꾸면 됩니다. 3·4·5학년 수학을 직접 만지며 익히는 ‘수학 놀이터’ 체험판 화면과 복붙용 프롬프트 전문을 담았습니다.</description>
+    </item>
+    <item>
+      <title>습관기록 캘린더 A4 사이즈, PDF 파일 공유합니다</title>
+      <link>https://newrangx.github.io/note/article/habit-calendar-a4/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/habit-calendar-a4/</guid>
+      <pubDate>Mon, 28 Sep 2026 10:00:00 +0900</pubDate>
+      <category>굿즈 제작기</category>
+      <description>2026년 4분기(10·11·12월)와 2027년 1월까지 기록하는 습관기록 캘린더 PDF입니다. 하루 4칸, 주말과 휴일 표시, A4·A3 인쇄용이고 180g 용지에 프린트해 씁니다.</description>
     </item>
   </channel>
 </rss>

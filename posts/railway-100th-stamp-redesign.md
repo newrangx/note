@@ -17,8 +17,8 @@ cta_label: 뉴랑마켓 보기
 cta_url: "https://smartstore.naver.com/badgeters"
 cta_note: 뉴랑마켓에서 뱃지와 자석 굿즈를 주문제작합니다.
 related:
+  - sinhaeundae-stamp
   - school-emblem-vector-restore
-  - certificate-2000-years
 fineprint: "사진 9장. 기존 스탬프 참고 이미지(출처: 나무위키)와 리디자인 시안 출처는 각 캡션에 표기했습니다."
 ---
 
