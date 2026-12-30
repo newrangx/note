@@ -16,6 +16,9 @@ sitemap.xml · robots.txt · rss.xml
   dek = 글 시작 부분 '한 줄 요약'(목록 카드와 글 상단 요약 문장으로 쓰인다)
   ## 섹션 제목
   ![대체텍스트](파일명 "캡션 :: 출처·라이선스 :: 원문링크")
+    붙여 쓴 사진 줄(빈 줄이나 문장 없이 이어 붙인 사진)은 자동으로 가로 갤러리가 된다.
+    PC는 2열 그리드, 모바일(≤640px)은 세로·정사각 두 장이면 2열, 세 장 이상이면 가로 스와이프.
+    비율 1.5 이상 넓은 도판만 이어진 줄은 한 장씩 본문 폭 그대로. 사진을 누르면 크게 보기(라이트박스).
   일반 문단은 빈 줄로 구분 · - 목록 · > 인용(첫 줄 = 본문, 다음 줄 = 설명)
   :::copy title="박스 제목" button="버튼 이름"  …복사할 텍스트…  :::
 """
@@ -253,7 +256,8 @@ FIG_RE = re.compile(r'^!\[(?P<alt>.*)\]\((?P<src>.+?)\s+"(?P<title>.*)"\)\s*$')
 FIG_PLAIN_RE = re.compile(r"^!\[(?P<alt>.*)\]\((?P<src>\S+)\)\s*$")
 
 
-def fig_html(slug, alt, src, title, prefix="../../"):
+def fig_parts(slug, alt, src, title, prefix="../../"):
+    """사진 한 장 → (figure HTML, 가로 px, 세로 px). 사진을 누르면 크게 보기(라이트박스)가 열린다."""
     parts = [x.strip() for x in title.split(" :: ")] if title else []
     cap = parts[0] if parts and parts[0] else alt
     credit = parts[1] if len(parts) > 1 else ""
@@ -267,12 +271,53 @@ def fig_html(slug, alt, src, title, prefix="../../"):
         f' <a class="src-link" href="{esc(link)}" target="_blank" rel="noopener nofollow">원문 ↗</a>'
         if link else ""
     )
-    return (
+    url = f"{prefix}assets/img/{slug}/{name}"
+    html_fig = (
         f'<figure class="fig"{style}>'
-        f'<img src="{prefix}assets/img/{slug}/{name}" alt="{esc(alt)}" width="{w}" height="{h}" '
-        f'loading="lazy" decoding="async">'
+        f'<a class="fig-zoom" href="{url}" aria-label="{esc(alt)} — 사진 크게 보기">'
+        f'<img src="{url}" alt="{esc(alt)}" width="{w}" height="{h}" '
+        f'loading="lazy" decoding="async"></a>'
         f"<figcaption>{tag}<span class=\"cap-t\">{esc(cap)}</span>{credit_html}{link_html}</figcaption>"
         f"</figure>"
+    )
+    return html_fig, w, h
+
+
+# 연속으로 붙여 쓴 사진 줄은 가로 갤러리로 묶는다 (새 글도 자동 적용, 원고에 표시 불필요).
+#  · 두 장(비율이 비슷하고 세로·정사각이면): PC 2열 · 모바일 2열 나란히
+#  · 세 장 이상(또는 비율이 크게 다른 두 장): PC 2열 · 모바일 가로 스와이프(스크롤 스냅)
+#  · 가로로 넓은 도판(비율 1.5 이상)만 이어진 줄은 한 장씩 본문 폭 그대로 둔다
+WIDE_RATIO = 1.5
+PAIR_MAX_SPREAD = 1.3
+PAIR_MAX_RATIO = 1.1
+
+
+def gallery_html(items):
+    n = len(items)
+    ratios = [x["w"] / x["h"] for x in items]
+    pair = (
+        n == 2
+        and max(ratios) / min(ratios) <= PAIR_MAX_SPREAD
+        and min(ratios) < PAIR_MAX_RATIO
+    )
+    cls = "gallery gallery--pair" if pair else "gallery gallery--swipe"
+    figs = "".join(x["html"] for x in items)
+    bar = ""
+    if not pair:
+        dots = "".join(
+            f'<button type="button" class="gallery-dot{" is-on" if k == 0 else ""}" data-goto="{k}" '
+            f'aria-label="{k + 1}번째 사진 보기"></button>'
+            for k in range(n)
+        )
+        bar = (
+            f'<div class="gallery-bar"><div class="gallery-dots">{dots}</div>'
+            f'<span class="gallery-count" aria-hidden="true">1 / {n}</span></div>'
+        )
+    hint = "두 장을 나란히" if pair else "좌우로 넘겨 보세요"
+    return (
+        f'<div class="{cls}" data-gallery data-count="{n}">'
+        f'<div class="gallery-track" role="group" aria-label="사진 {n}장 — {hint}" tabindex="0">{figs}</div>'
+        f"{bar}</div>"
     )
 
 
@@ -296,6 +341,20 @@ def render_body(slug, body):
             para = []
         para_chars = 0
 
+    fig_buf = []
+
+    def flush_figs():
+        """이어 붙은 사진 줄을 내보낸다 — 두 장 이상이면 가로 갤러리, 아니면 한 장씩."""
+        nonlocal fig_buf
+        if not fig_buf:
+            return
+        wide_only = all(x["w"] / x["h"] >= WIDE_RATIO for x in fig_buf)
+        if len(fig_buf) >= 2 and not wide_only:
+            out.append(gallery_html(fig_buf))
+        else:
+            out.extend(x["html"] for x in fig_buf)
+        fig_buf = []
+
     while i < n:
         line = lines[i]
         stripped = line.strip()
@@ -307,6 +366,7 @@ def render_body(slug, body):
 
         if stripped.startswith(":::copy"):
             flush_para()
+            flush_figs()
             attrs = dict(re.findall(r'(\w+)="(.*?)"', stripped))
             title = attrs.get("title", "복사용 텍스트")
             button = attrs.get("button", "복사")
@@ -332,6 +392,7 @@ def render_body(slug, body):
 
         if stripped.startswith("## "):
             flush_para()
+            flush_figs()
             if open_section:
                 out.append("</section>")
             # 번호·라벨(eyebrow) 없이 깔끔한 소제목(h2)만 둔다
@@ -347,20 +408,23 @@ def render_body(slug, body):
         m = FIG_RE.match(stripped)
         if m:
             flush_para()
-            out.append(fig_html(slug, m.group("alt"), m.group("src"), m.group("title")))
+            html_fig, w, h = fig_parts(slug, m.group("alt"), m.group("src"), m.group("title"))
+            fig_buf.append({"html": html_fig, "w": w, "h": h})
             fig_count += 1
             i += 1
             continue
         m = FIG_PLAIN_RE.match(stripped)
         if m:
             flush_para()
-            out.append(fig_html(slug, m.group("alt"), m.group("src"), ""))
+            html_fig, w, h = fig_parts(slug, m.group("alt"), m.group("src"), "")
+            fig_buf.append({"html": html_fig, "w": w, "h": h})
             fig_count += 1
             i += 1
             continue
 
         if stripped.startswith(">"):
             flush_para()
+            flush_figs()
             q = []
             while i < n and lines[i].strip().startswith(">"):
                 q.append(lines[i].strip()[1:].strip())
@@ -379,6 +443,7 @@ def render_body(slug, body):
 
         if stripped.startswith("- "):
             flush_para()
+            flush_figs()
             items = []
             while i < n and lines[i].strip().startswith("- "):
                 txt = lines[i].strip()[2:].strip()
@@ -389,16 +454,20 @@ def render_body(slug, body):
             continue
 
         if not para and stripped.startswith("### "):
+            flush_figs()
             out.append(f"<h3>{esc(stripped[4:])}</h3>")
             extra_text_len += len(re.sub(r"\s", "", stripped[4:]))
             i += 1
             continue
 
+        if not para:
+            flush_figs()
         para.append(stripped)
         extra_text_len += len(re.sub(r"\s", "", stripped))
         i += 1
 
     flush_para()
+    flush_figs()
     if open_section:
         out.append("</section>")
     return "\n".join(out), fig_count, extra_text_len, sections
