@@ -61,4 +61,6 @@ fineprint: 사진 9장. 제품 이미지와 규격은 뉴랑마켓 인스타 포
 
 ![카카오톡 채널 문의하기](kakao_channel_banner.webp "카카오톡 채널 문의하기 — 뉴랑 디자인")
 
+[카카오톡 채널로 문의하기](https://pf.kakao.com/_yyHZX/chat)
+
 주문 제작은 스마트스토어에서 받고 있습니다.

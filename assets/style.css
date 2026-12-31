@@ -151,6 +151,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 .post-sec ul{margin:18px 0 0;padding:0;list-style:none}
 .post-sec li{position:relative;margin:10px 0 0;padding-left:18px;font-size:17.5px;line-height:1.74;word-break:keep-all}
 .post-sec li::before{content:"";position:absolute;left:2px;top:.78em;width:6px;height:1px;background:var(--ink)}
+.post-sec p a,.post-sec li a{color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:currentColor;overflow-wrap:anywhere}
+.post-sec p a:hover,.post-sec li a:hover{color:var(--accent-hover)}
 
 /* figures */
 .fig{margin:30px 0 0}

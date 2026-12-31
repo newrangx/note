@@ -332,6 +332,22 @@ def gallery_html(items):
     )
 
 
+MD_LINK_RE = re.compile(r'\[([^\]]+)\]\((https?://[^\s)]+)\)')
+
+
+def inline_html(text):
+    """본문 인라인 링크 [문구](https://...)만 <a>로 바꾸고 나머지는 HTML 이스케이프."""
+    parts, pos = [], 0
+    for m in MD_LINK_RE.finditer(text):
+        parts.append(esc(text[pos:m.start()]))
+        parts.append(
+            f'<a href="{esc(m.group(2))}" target="_blank" rel="noopener noreferrer">{esc(m.group(1))}</a>'
+        )
+        pos = m.end()
+    parts.append(esc(text[pos:]))
+    return "".join(parts)
+
+
 def render_body(slug, body):
     """본문 → (섹션 HTML, 사진 수, 읽기 분량 문자수, 섹션 목차 정보)"""
     lines = body.split("\n")
@@ -348,7 +364,7 @@ def render_body(slug, body):
         nonlocal para, para_chars
         if para:
             text = " ".join(x.strip() for x in para)
-            out.append(f"<p>{esc(text)}</p>")
+            out.append(f"<p>{inline_html(text)}</p>")
             para = []
         para_chars = 0
 
@@ -461,7 +477,7 @@ def render_body(slug, body):
                 items.append(txt)
                 extra_text_len += len(re.sub(r"\s", "", txt))
                 i += 1
-            out.append("<ul>" + "".join(f"<li>{esc(t)}</li>" for t in items) + "</ul>")
+            out.append("<ul>" + "".join(f"<li>{inline_html(t)}</li>" for t in items) + "</ul>")
             continue
 
         if not para and stripped.startswith("### "):

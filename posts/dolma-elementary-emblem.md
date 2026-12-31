@@ -13,9 +13,9 @@ hero_position: "50% 50%"
 tags: 교표제작, 교표복원, 교표고화질, 교표리뉴얼, 초등학교교표, 초등학교로고제작, 초등학교교표리뉴얼, 돌마초등학교, 벡터파일, 일러스트, 뉴랑디자인
 cta_title: 교표 복원 문의
 cta_desc: 가지고 계신 교표 파일을 보내주시면 복원 가능 여부와 작업 범위를 확인해 드립니다.
-cta_label: 문의하기
-cta_url: "mailto:hi@newr.kr"
-cta_note: 교표 복원 문의는 뉴랑 디자인 메일로 받습니다.
+cta_label: 카카오 채널 문의
+cta_url: "https://pf.kakao.com/_yyHZX/chat"
+cta_note: 교표 복원 문의는 뉴랑 디자인 카카오 채널로 받습니다.
 related:
   - school-emblem-vector-restore
   - certificate-2000-years

@@ -94,6 +94,6 @@ fineprint: "화면은 모두 글반장 라이브 캡처입니다. 운세는 재�
 - 오늘의 운세 × 문장 이용 안내 : https://newrangx.github.io/banjang/fortune-guide.html
 - 글반장 소개 : https://newrangx.github.io/banjang/about.html
 - 텔레그램 새 글 알림 : https://t.me/banjang9
-- 문의 : hi@newr.kr
+- 문의 : [뉴랑 디자인 카카오 채널](https://pf.kakao.com/_yyHZX/chat)
 
 오늘 하루, 마음에 남는 문장 하나 골라 가 보세요.
