@@ -545,8 +545,8 @@ def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, o
 <link rel="canonical" href="{esc(canonical)}">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta name="author" content="{esc(SITE['author'])}">{verify_meta}
-<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0B0B0C" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FFFFFF">
 <meta property="og:site_name" content="{esc(SITE_NAME)}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:type" content="{og_type}">
@@ -904,23 +904,28 @@ def comments_html(slug):
   <ol class="cmt-list" data-cmt-list aria-live="polite"></ol>
   <p class="cmt-empty" data-cmt-empty hidden>아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</p>
   <form class="cmt-form" data-cmt-form novalidate>
-    <div class="cmt-row">
-      <label class="cmt-field" for="cmt-nickname"><span>닉네임</span>
-        <input id="cmt-nickname" type="text" name="nickname" maxlength="20" autocomplete="nickname" placeholder="예) 디자인궁금" required>
-      </label>
-      <label class="cmt-field" for="cmt-password"><span>비밀번호 <em>삭제할 때 사용</em></span>
-        <input id="cmt-password" type="password" name="password" maxlength="64" autocomplete="new-password" placeholder="4자 이상" required>
-      </label>
-    </div>
-    <label class="cmt-field" for="cmt-body"><span>내용</span>
-      <textarea id="cmt-body" name="body" rows="3" maxlength="500" placeholder="서로에게 도움이 되는 말을 남겨 주세요. (2~500자)" required></textarea>
-    </label>
     <div class="cmt-hp" aria-hidden="true">
       <label>웹사이트<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
     </div>
-    <div class="cmt-actions">
-      <span class="cmt-hint" data-cmt-hint>링크·전화번호·홍보 문구가 들어간 댓글은 확인 후 공개돼요.</span>
-      <button class="cmt-submit" type="submit" data-cmt-submit>댓글 등록</button>
+    <label class="cmt-field cmt-field-body" for="cmt-body"><span class="cmt-sr">댓글 내용</span>
+      <textarea id="cmt-body" name="body" rows="1" maxlength="500" placeholder="댓글 남기기... (2~500자)" required></textarea>
+    </label>
+    <div class="cmt-extra" data-cmt-extra>
+      <div class="cmt-row">
+        <label class="cmt-field" for="cmt-nickname"><span>닉네임</span>
+          <input id="cmt-nickname" type="text" name="nickname" maxlength="20" autocomplete="nickname" placeholder="예) 디자인궁금" required>
+        </label>
+        <label class="cmt-field" for="cmt-password"><span>비밀번호 <em>4자 이상</em></span>
+          <input id="cmt-password" type="password" name="password" maxlength="64" autocomplete="new-password" placeholder="삭제할 때 사용" required>
+        </label>
+      </div>
+      <div class="cmt-actions">
+        <span class="cmt-hint" data-cmt-hint>링크·홍보는 검토 후 공개</span>
+        <span class="cmt-btns">
+          <button class="cmt-cancel" type="button" data-cmt-cancel>취소</button>
+          <button class="cmt-submit" type="submit" data-cmt-submit>등록</button>
+        </span>
+      </div>
     </div>
     <p class="cmt-msg" data-cmt-msg role="status" aria-live="polite" hidden></p>
   </form>

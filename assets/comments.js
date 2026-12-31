@@ -14,6 +14,7 @@
   var emptyEl = section.querySelector('[data-cmt-empty]');
   var statusEl = section.querySelector('[data-cmt-status]');
   var form = section.querySelector('[data-cmt-form]');
+  var cancelBtn = section.querySelector('[data-cmt-cancel]');
   var msgEl = section.querySelector('[data-cmt-msg]');
   var hintEl = section.querySelector('[data-cmt-hint]');
   var submitBtn = section.querySelector('[data-cmt-submit]');
@@ -79,6 +80,51 @@
     if (!hintEl) return;
     hintEl.textContent = on ? HINT_WARN : HINT_DEFAULT;
     hintEl.classList.toggle('is-warn', !!on);
+  }
+
+  /* ---------- 초슬림 인라인 폼: 평소 1줄 → 포커스·입력 시 펼침 ---------- */
+  var open = false;
+
+  function bodyEl() { return form ? form.elements.body : null; }
+
+  function growBody() {
+    var ta = bodyEl();
+    if (!ta) return;
+    if (!open) { ta.style.height = ''; return; }
+    ta.style.height = 'auto';
+    var h = Math.max(76, Math.min(ta.scrollHeight + 2, 240));
+    ta.style.height = h + 'px';
+  }
+
+  function blurForm() {
+    try {
+      if (form && document.activeElement && form.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+    } catch (e) {}
+  }
+
+  function setOpen(on) {
+    if (!form) return;
+    open = !!on;
+    form.classList.toggle('is-open', open);
+    section.classList.toggle('is-open', open);
+    if (open) {
+      growBody();
+    } else {
+      var ta = bodyEl();
+      if (ta) ta.style.height = '';
+    }
+  }
+
+  /* 취소·빈내용 바깥클릭: 입력값을 비우고 1줄 상태로 접는다 */
+  function collapseClean() {
+    if (!form) return;
+    blurForm();
+    form.reset();
+    setHintWarn(false);
+    showMsg('');
+    setOpen(false);
   }
 
   function updateCount() {
@@ -233,10 +279,27 @@
   if (form) {
     var bodyInput = form.elements.body;
     if (bodyInput) {
+      bodyInput.addEventListener('focus', function () { if (!open) setOpen(true); });
+      bodyInput.addEventListener('click', function () { if (!open) setOpen(true); });
       bodyInput.addEventListener('input', function () {
+        if (!open && (bodyInput.value || '').trim() !== '') setOpen(true);
         setHintWarn(SUS_RE.test(bodyInput.value || ''));
+        growBody();
       });
     }
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        collapseClean();
+      });
+    }
+    /* 내용이 비어 있을 때만 바깥 클릭으로 접는다 (입력 중 보호) */
+    document.addEventListener('pointerdown', function (ev) {
+      if (!open || !form) return;
+      if (form.contains(ev.target)) return;
+      if (bodyInput && (bodyInput.value || '').trim() !== '') return;
+      collapseClean();
+    });
 
     form.addEventListener('submit', function (ev) {
       ev.preventDefault();
@@ -306,7 +369,7 @@
         busy = false;
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = '댓글 등록';
+          submitBtn.textContent = '등록';
         }
         if (!res || !res.ok) {
           var e = res && res.error;
@@ -344,11 +407,13 @@
         }
         form.reset();
         setHintWarn(false);
+        setOpen(false);
+        blurForm();
       }, function (err) {
         busy = false;
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = '댓글 등록';
+          submitBtn.textContent = '등록';
         }
         if (err && err.notReady) {
           showNotReady();

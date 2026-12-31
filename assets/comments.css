@@ -1,5 +1,5 @@
 /* 뉴랑 작업실 — 글 하단 공감·조회수 · 댓글 · 댓글 관리 페이지
-   기존 style.css 토큰(--bg --ink --line --accent …)만 사용한다. 라이트/다크 자동. */
+   기존 style.css 토큰(--bg --ink --line --accent …)만 사용한다. 라이트 모드 고정. */
 
 /* ---------- 글 하단 공감(♥) + 조회수 ---------- */
 .post-react{max-width:var(--col);margin:52px auto 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -15,12 +15,14 @@
 .react-views{font-size:13.5px;color:var(--muted);letter-spacing:.005em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .react-views b{font-weight:700;color:var(--ink-2)}
 
-/* ---------- 댓글 ---------- */
+/* ---------- 댓글 (초슬림 인라인 폼: 평소 1줄 → 포커스·입력 시 펼침) ---------- */
 .comments{max-width:var(--col);margin:20px auto 0;padding-top:26px;border-top:1px solid var(--line)}
 .cmt-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .cmt-title{margin:0;font-size:19px;font-weight:800;letter-spacing:-.025em;color:var(--ink);line-height:1.3}
+.comments:not(.is-open) .cmt-title{font-size:17px}
 .cmt-count{color:var(--accent);font-weight:800;font-variant-numeric:tabular-nums}
-.cmt-sub{margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted);word-break:keep-all}
+.cmt-sub{margin:6px 0 0;font-size:13px;line-height:1.55;color:var(--muted);word-break:keep-all}
+.comments:not(.is-open) .cmt-sub{display:none}
 
 .cmt-status{margin:18px 0 0;padding:18px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg-soft);color:var(--muted);font-size:14.5px;line-height:1.6;text-align:center;word-break:keep-all}
 
@@ -33,10 +35,14 @@
 .cmt-del{margin-left:auto;padding:5px 2px;font-size:12.5px;font-weight:500;color:var(--faint);text-decoration:none;line-height:1.2;transition:color .15s}
 .cmt-del:hover{color:var(--accent)}
 .cmt-body{margin:8px 0 0;font-size:15.5px;line-height:1.76;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:-.005em}
-.cmt-empty{margin:16px 0 0;font-size:14px;color:var(--faint)}
+.cmt-empty{margin:14px 0 0;font-size:14px;color:var(--faint)}
 
-.cmt-form{position:relative;margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:flex;flex-direction:column;gap:14px}
-.cmt-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+/* 폼 — 닫힘: 입력칸 1줄만. 펼침(.is-open / 포커스): 카드형 + 닉네임·비밀번호 반반 1줄 + 안내·버튼 1줄 */
+.cmt-form{position:relative;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.cmt-form.is-open{padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.cmt-extra{display:none;flex-direction:column;gap:8px}
+.cmt-form.is-open .cmt-extra,.cmt-form:focus-within .cmt-extra{display:flex}
+.cmt-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .cmt-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .cmt-field>span{font-size:13px;font-weight:600;letter-spacing:-.005em;color:var(--muted);line-height:1.3}
 .cmt-field em{font-style:normal;font-weight:500;color:var(--faint);font-size:12px;margin-left:4px}
@@ -44,15 +50,29 @@
 .cmt-field input::placeholder,.cmt-field textarea::placeholder{color:var(--faint)}
 .cmt-field input:focus,.cmt-field textarea:focus{outline:none;border-color:var(--accent)}
 .cmt-field textarea{resize:vertical;min-height:98px}
+/* 화면에는 안 보이고 스크린리더에만 읽히는 라벨 */
+.cmt-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+/* 댓글 작성 폼 전용 컴팩트 규격 */
+.cmt-form .cmt-field{gap:3px}
+.cmt-form .cmt-field>span{font-size:11.5px;line-height:1.3;letter-spacing:-.005em}
+.cmt-form .cmt-field em{font-size:11px;margin-left:3px}
+.cmt-form .cmt-field input{height:40px;padding:0 12px;font-size:15px}
+.cmt-form .cmt-field-body{gap:0}
+.cmt-form .cmt-field-body textarea{height:44px;min-height:44px;padding:10px 12px;font-size:15px;line-height:1.55;resize:none;overflow:hidden}
+.cmt-form.is-open .cmt-field-body textarea{height:auto;min-height:76px;resize:none;overflow-y:auto}
 /* 허니팟: 사람 눈에는 보이지 않지만 봇은 채우는 칸 (화면·스크린리더 모두 숨김) */
 .cmt-hp{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}
 
-.cmt-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.cmt-hint{flex:1 1 0;min-width:0;font-size:12.5px;line-height:1.55;color:var(--faint);word-break:keep-all;transition:color .15s}
+.cmt-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cmt-hint{flex:1 1 auto;min-width:0;font-size:11.5px;line-height:1.45;color:var(--faint);word-break:keep-all;transition:color .15s}
 .cmt-hint.is-warn{color:var(--accent)}
+.cmt-btns{flex:none;display:flex;align-items:center;gap:4px;margin-left:auto}
+.cmt-cancel{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 10px;border-radius:6px;color:var(--muted);font-size:13.5px;font-weight:600;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;transition:color .15s}
+.cmt-cancel:hover{color:var(--ink)}
 .cmt-submit{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 22px;border-radius:6px;background:var(--accent);color:var(--on-accent);font-size:14.5px;font-weight:700;letter-spacing:-.01em;line-height:1.2;white-space:nowrap;transition:background .15s}
 .cmt-submit:hover{background:var(--accent-hover)}
 .cmt-submit:disabled{opacity:.6;cursor:default}
+.cmt-form .cmt-submit{min-height:36px;padding:0 16px;font-size:13.5px}
 .cmt-msg{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted);word-break:keep-all}
 .cmt-msg.is-ok{color:var(--ink-2)}
 .cmt-msg.is-warn{color:var(--accent);font-weight:600}
@@ -116,12 +136,9 @@
 @media (max-width:760px){
   .post-react{margin-top:40px}
   .comments{margin-top:16px;padding-top:22px}
-  .cmt-form{padding:16px}
-  .cmt-row{grid-template-columns:1fr}
+  .cmt-form.is-open{padding:12px}
   .cmt-field input,.cmt-field textarea{font-size:16px}
-  .cmt-actions{flex-direction:column;align-items:stretch;gap:10px}
-  .cmt-hint{flex:none}
-  .cmt-submit{width:100%}
+  .cmt-form .cmt-field input,.cmt-form .cmt-field-body textarea{font-size:16px}
   .adm{padding:24px 14px 70px}
   .adm-login-form{flex-direction:column;align-items:stretch}
   .adm-login-form .cmt-submit{width:100%}

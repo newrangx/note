@@ -39,8 +39,8 @@ PC 브라우저에서 파일을 직접 만지지 않고 글·제목·사진·사
 | `site.json` | 사이트 이름·주소·GA4 측정 ID(`ga4_id`)·카테고리 순서·이미지 설정 |
 | `index.html` | 메인 목록(생성물) |
 | `article/<slug>/index.html` | 글 페이지(생성물) — `JSON-LD Article` + `BreadcrumbList` |
-| `assets/style.css` · `assets/app.js` | 편집 디자인 스타일(화이트 바탕·차콜 본문·포인트 컬러 `#C93A22`·1px 헤어라인, spoqa.github.io 목록 리듬 참고) · 라이트/다크 자동(`prefers-color-scheme`, 수동 토글 없음) · 카테고리 필터 · 복사 버튼 |
-| `assets/comments.css` · `comments.js` · `post-react.js` · `note-rpc.js` | 글 하단 자체 댓글(닉네임·비밀번호, 스팸 차단 4겹) · 공감(♥)·조회수 · Supabase RPC 전송(Web Worker 경유라 미적용 404도 콘솔 에러 없음) |
+| `assets/style.css` · `assets/app.js` | 편집 디자인 스타일(화이트 바탕·차콜 본문·포인트 컬러 `#C93A22`·1px 헤어라인, spoqa.github.io 목록 리듬 참고) · 라이트 모드 고정(OS·브라우저 다크 모드에서도 항상 밝은 화면, `prefers-color-scheme` 자동 전환·수동 토글 없음) · 카테고리 필터 · 복사 버튼 |
+| `assets/comments.css` · `comments.js` · `post-react.js` · `note-rpc.js` | 글 하단 자체 댓글(닉네임·비밀번호, 스팸 차단 4겹) — 평소엔 `댓글 남기기...` 1줄 초슬림 인라인 폼, 포커스·입력 시 펼침(닉네임·비밀번호 반반 1줄 + 취소·등록) · 공감(♥)·조회수 · Supabase RPC 전송(Web Worker 경유라 미적용 404도 콘솔 에러 없음) |
 | `supabase/note_comments.sql` | 댓글·공감·조회수용 Supabase SQL(테이블 4 · RPC 9 · RLS) — Supabase SQL Editor에서 **1회** 실행 |
 | `comments-admin/index.html` · `assets/comments-admin.js` | 댓글 관리 페이지(`/note/comments-admin/`) — `noindex`, sitemap·rss 제외, 대기·공개·숨김·삭제 |
 | `assets/img/<slug>/*.webp` | 본문용 WebP(생성물) |
