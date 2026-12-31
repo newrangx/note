@@ -40,6 +40,9 @@ PC 브라우저에서 파일을 직접 만지지 않고 글·제목·사진·사
 | `index.html` | 메인 목록(생성물) |
 | `article/<slug>/index.html` | 글 페이지(생성물) — `JSON-LD Article` + `BreadcrumbList` |
 | `assets/style.css` · `assets/app.js` | 편집 디자인 스타일(화이트 바탕·차콜 본문·포인트 컬러 `#C93A22`·1px 헤어라인, spoqa.github.io 목록 리듬 참고) · 라이트/다크 자동(`prefers-color-scheme`, 수동 토글 없음) · 카테고리 필터 · 복사 버튼 |
+| `assets/comments.css` · `comments.js` · `post-react.js` · `note-rpc.js` | 글 하단 자체 댓글(닉네임·비밀번호, 스팸 차단 4겹) · 공감(♥)·조회수 · Supabase RPC 전송(Web Worker 경유라 미적용 404도 콘솔 에러 없음) |
+| `supabase/note_comments.sql` | 댓글·공감·조회수용 Supabase SQL(테이블 4 · RPC 9 · RLS) — Supabase SQL Editor에서 **1회** 실행 |
+| `comments-admin/index.html` · `assets/comments-admin.js` | 댓글 관리 페이지(`/note/comments-admin/`) — `noindex`, sitemap·rss 제외, 대기·공개·숨김·삭제 |
 | `assets/img/<slug>/*.webp` | 본문용 WebP(생성물) |
 | `assets/og/` | Open Graph 대표 이미지 1200×630 — `home.png`, `<slug>.jpg`(생성물) |
 | `sitemap.xml` · `robots.txt` · `rss.xml` | 검색·구독용(생성물) |
@@ -91,6 +94,22 @@ fineprint: 글 맨 아래 작은 고지
 - `related`에 slug를 적으면 글 하단 `함께 볼 수 있는 노트`(썸네일 포함)에 그 글이 먼저 걸리고, 모자라면 다른 최신 글로 최대 2편까지 채운다.
 - 검색 소유확인 메타는 `site.json`의 `verification.google`·`verification.naver`에 값을 넣으면 모든 페이지 `<head>`에 자동으로 들어간다.
 - GA4 측정 ID는 `site.json`의 `ga4_id`(현재 `G-8WFNMJ2MPC`, 속성 `뉴랑 작업실`·스트림 `뉴랑 작업실 웹`)에 넣으면 모든 페이지 `<head>`에 gtag 스니펫이 들어간다. 글반장 속성(`G-EQPB5MSEZV`)과는 별도다.
+
+## 댓글 · 공감 · 조회수 (Supabase 무료 플랜)
+
+글 상세 페이지 하단에 **로그인 없이 닉네임·비밀번호로 쓰는 댓글**과 **공감(♥)·조회수**가 붙는다. 광고 없음. 데이터는 기존 프로젝트(`ecwrolumnuajrkqmzeds.supabase.co`, 공개 publishable 키)에 새로 만든 전용 테이블 4개(`note_comments` · `note_comment_settings` · `note_post_stats` · `note_post_likes`)에만 저장한다. `dashboard_state`·글반장 테이블은 건드리지 않는다.
+
+**처음 한 번 (사용자 할 일)**
+
+1. Supabase Dashboard → 해당 프로젝트 → **SQL Editor → New query**.
+2. `supabase/note_comments.sql` 전체를 붙여넣고, 맨 위 ★ 표시된 `'여기에_원하는_관리자_비밀번호'` **한 곳만** 본인 비밀번호로 바꾼 뒤 **Run**.
+3. 끝. 별도 배포·빌드 없이 몇 초 뒤 댓글·공감·조회수가 작동한다(스키마 캐시는 SQL 끝의 `notify pgrst`로 새로고침).
+
+- SQL을 실행하기 전에는 페이지에 콘솔 에러 없이 댓글 칸에 `댓글 기능을 준비 중이에요.`만 보이고, 공감·조회수 영역은 조용히 숨겨진다.
+- 관리자 페이지: <https://newrangx.github.io/note/comments-admin/> (`noindex,nofollow`, `sitemap.xml`·`rss.xml`·`robots.txt`에서 제외). SQL에 넣은 관리자 비밀번호로 들어가 `확인 대기(pending)` 댓글을 **공개(승인)·숨김·삭제**한다. 비밀번호는 DB에 bcrypt 해시로만 저장하고, 검증은 RPC가 서버에서 한다.
+- 스팸 차단 4겹: ① 숨은 허니팟 칸(`website`) ② 페이지 로드 3초 이내 제출 차단 + 같은 브라우저·같은 닉네임·같은 글 60초 연속 등록 제한(서버 RPC도 확인) ③ 링크·단축 URL·전화번호·도박·대출·성인·수익보장·홍보 문구 필터 → 의심은 `pending`(공개 목록에서 제외), 명백한 불법 조합은 자동 차단 ④ 댓글 비밀번호도 bcrypt 해시 저장·비교.
+- RPC 9종: `note_list_comments` · `note_add_comment` · `note_delete_comment` · `note_admin_list_comments` · `note_admin_set_status` · `note_admin_delete_comment` · `note_get_post_stats` · `note_hit_view` · `note_toggle_like`. 내부 함수(`note_norm`·`note_spam_reasons`·`note_admin_guard`)는 anon 실행 권한 회수.
+- 조회수는 같은 브라우저 세션(`sessionStorage`)에서 1번만 +1, 공감은 브라우저에 저장한 방문자 ID의 SHA-256 해시로 중복을 막고 다시 누르면 해제한다.
 
 ## 커스텀 도메인 연결 (예: `newrang.com`)
 

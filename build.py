@@ -486,7 +486,7 @@ def summary_html(p):
 
 
 # ---------------------------------------------------------------- page shell
-def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, og_alt, css_href, jsonld=None):
+def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, og_alt, css_href, jsonld=None, extra_head=""):
     ld = ""
     if jsonld is not None:
         raw = json.dumps(jsonld, ensure_ascii=False, separators=(",", ":"))
@@ -535,7 +535,7 @@ def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, o
 <link rel="icon" href="{favicon_uri()}">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="{css_href}">{ga}{ld}
+<link rel="stylesheet" href="{css_href}">{extra_head}{ga}{ld}
 </head>"""
 
 
@@ -799,6 +799,67 @@ def related_html(p):
     )
 
 
+def react_html(slug):
+    """글 하단 공감(♥)·조회수 — post-react.js 가 Supabase 통계를 읽어 오면 보인다.
+    SQL 미적용이면 hidden 그대로 두어 깨진 UI 없이 조용히 숨는다."""
+    return (
+        f'<div class="post-react" data-post-react data-post-slug="{esc(slug)}" hidden>'
+        '<button class="react-like" type="button" data-react-like aria-pressed="false" aria-label="이 글에 공감하기">'
+        '<span>공감</span><span class="react-heart" aria-hidden="true">♥</span>'
+        '<span class="react-like-count" data-react-like-count>0</span></button>'
+        '<span class="react-views">조회 <b data-react-view-count>0</b></span>'
+        '</div>'
+    )
+
+
+def comments_html(slug):
+    """글 하단 자체 댓글 — 로그인 없이 닉네임·비밀번호. comments.js 가 RPC 로 목록·등록·삭제."""
+    return f"""<section class="comments" id="comments" data-comments data-comment-slug="{esc(slug)}" aria-labelledby="comments-title">
+  <div class="cmt-head">
+    <h2 class="cmt-title" id="comments-title">댓글 <span class="cmt-count" data-cmt-count>0</span></h2>
+    <p class="cmt-sub">로그인 없이 닉네임과 비밀번호만으로 남길 수 있어요.</p>
+  </div>
+  <div class="cmt-status" data-cmt-status role="status" hidden></div>
+  <ol class="cmt-list" data-cmt-list aria-live="polite"></ol>
+  <p class="cmt-empty" data-cmt-empty hidden>아직 댓글이 없어요. 첫 댓글을 남겨 보세요.</p>
+  <form class="cmt-form" data-cmt-form novalidate>
+    <div class="cmt-row">
+      <label class="cmt-field" for="cmt-nickname"><span>닉네임</span>
+        <input id="cmt-nickname" type="text" name="nickname" maxlength="20" autocomplete="nickname" placeholder="예) 디자인궁금" required>
+      </label>
+      <label class="cmt-field" for="cmt-password"><span>비밀번호 <em>삭제할 때 사용</em></span>
+        <input id="cmt-password" type="password" name="password" maxlength="64" autocomplete="new-password" placeholder="4자 이상" required>
+      </label>
+    </div>
+    <label class="cmt-field" for="cmt-body"><span>내용</span>
+      <textarea id="cmt-body" name="body" rows="3" maxlength="500" placeholder="서로에게 도움이 되는 말을 남겨 주세요. (2~500자)" required></textarea>
+    </label>
+    <div class="cmt-hp" aria-hidden="true">
+      <label>웹사이트<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <div class="cmt-actions">
+      <span class="cmt-hint" data-cmt-hint>링크·전화번호·홍보 문구가 들어간 댓글은 확인 후 공개돼요.</span>
+      <button class="cmt-submit" type="submit" data-cmt-submit>댓글 등록</button>
+    </div>
+    <p class="cmt-msg" data-cmt-msg role="status" aria-live="polite" hidden></p>
+  </form>
+  <dialog class="cmt-dialog" data-cmt-dialog aria-labelledby="cmt-dialog-title">
+    <form class="cmt-dialog-in" data-cmt-del-form novalidate>
+      <h3 class="cmt-dialog-title" id="cmt-dialog-title">댓글 삭제</h3>
+      <p class="cmt-dialog-desc">댓글을 등록할 때 정한 비밀번호를 입력해 주세요.</p>
+      <label class="cmt-field" for="cmt-delpw"><span>비밀번호</span>
+        <input id="cmt-delpw" type="password" name="delpw" maxlength="64" autocomplete="off" required>
+      </label>
+      <p class="cmt-msg" data-cmt-del-msg role="alert" hidden></p>
+      <div class="cmt-dialog-actions">
+        <button type="button" class="cmt-btn-ghost" data-cmt-del-cancel>취소</button>
+        <button type="submit" class="cmt-btn-danger" data-cmt-del-ok>삭제</button>
+      </div>
+    </form>
+  </dialog>
+</section>"""
+
+
 def build_article(p):
     slug = p["slug"]
     hero_name, hw, hh, _ = optimize_image(slug, p["hero"])
@@ -864,8 +925,11 @@ def build_article(p):
     head = head_html(
         title, p.get("description", ""), canonical, "article", p["title"], og_image, 1200, 630,
         p.get("hero_alt") or p["title"], "../../assets/style.css", jsonld,
+        extra_head='\n<link rel="stylesheet" href="../../assets/comments.css">',
     )
     summary = summary_html(p)
+    react = react_html(slug)
+    comments = comments_html(slug)
     return f"""{head}
 <body>
 {article_header_html()}
@@ -888,10 +952,15 @@ def build_article(p):
     </footer>
   </article>
   {related}
+  {react}
+  {comments}
   <p class="art-back"><a href="../../">← {esc(SITE_NAME)} 목록으로</a></p>
 </main>
 {footer_html('../../')}
 <script src="../../assets/app.js"></script>
+<script src="../../assets/note-rpc.js"></script>
+<script src="../../assets/post-react.js"></script>
+<script src="../../assets/comments.js"></script>
 </body>
 </html>
 """
@@ -1007,7 +1076,7 @@ def build_sitemap(posts):
 
 def build_robots():
     return (
-        "User-agent: *\nAllow: /\n\n"
+        "User-agent: *\nAllow: /\nDisallow: /note/comments-admin/\n\n"
         f"Sitemap: {SITE_URL}sitemap.xml\n"
     )
 

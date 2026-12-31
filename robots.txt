@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /note/comments-admin/
 
 Sitemap: https://newrangx.github.io/note/sitemap.xml
