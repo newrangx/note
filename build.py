@@ -25,6 +25,7 @@ sitemap.xml · robots.txt · rss.xml
 import html
 import json
 import re
+import shutil
 import sys
 import xml.sax.saxutils as saxutils
 from datetime import date, datetime, timedelta, timezone
@@ -47,21 +48,31 @@ MAXW = int(SITE.get("max_image_width", 1280))
 QUALITY = int(SITE.get("webp_quality", 80))
 GA4_ID = str(SITE.get("ga4_id") or "").strip()
 
-FAVICON_SVG = (
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
-    "<rect width='64' height='64' rx='13' fill='#18181B'/>"
-    "<text x='32' y='45' font-size='34' font-weight='800' font-family='sans-serif' "
-    "text-anchor='middle' fill='#fff'>뉴</text></svg>"
+# 브랜드(파란 배경 뉴랑 로고) 파비콘·OG — 루트 favicon.ico + assets/brand/
+BRAND_DIR = ROOT / "assets" / "brand"
+FAVICON_LINKS = (
+    '<link rel="icon" href="/note/favicon.ico" sizes="any">\n'
+    '<link rel="icon" type="image/png" sizes="48x48" href="/note/assets/brand/favicon-48x48.png">\n'
+    '<link rel="icon" type="image/png" sizes="32x32" href="/note/assets/brand/favicon-32x32.png">\n'
+    '<link rel="icon" type="image/png" sizes="192x192" href="/note/assets/brand/favicon-192x192.png">\n'
+    '<link rel="apple-touch-icon" sizes="180x180" href="/note/assets/brand/apple-touch-icon.png">'
 )
+DEFAULT_OG = f"{SITE_URL}assets/brand/og-default.png"
+PUBLISHER_LOGO = f"{SITE_URL}assets/brand/publisher-logo.png"
+
+
+def publisher_ld():
+    """JSON-LD Organization — publisher.logo 에 파란 뉴랑 로고(512×512)를 넣는다."""
+    return {
+        "@type": "Organization",
+        "name": SITE["publisher"],
+        "url": SITE_URL,
+        "logo": {"@type": "ImageObject", "url": PUBLISHER_LOGO, "width": 512, "height": 512},
+    }
 
 
 def esc(s):
     return html.escape(str(s), quote=True)
-
-
-def favicon_uri():
-    from urllib.parse import quote
-    return "data:image/svg+xml," + quote(FAVICON_SVG, safe="")
 
 
 # ---------------------------------------------------------------- front matter
@@ -398,7 +409,7 @@ def render_body(slug, body):
             # 번호·라벨(eyebrow) 없이 깔끔한 소제목(h2)만 둔다
             sec_title = stripped[3:].strip()
             sec_id = f"sec-{len(sections) + 1}"
-            sections.append({"id": sec_id, "title": sec_title})
+            sections.append({"id": sec_id, "title": sec_title, "level": 2})
             out.append(f'<section class="post-sec" id="{esc(sec_id)}"><h2>{esc(sec_title)}</h2>')
             extra_text_len += len(re.sub(r"\s", "", sec_title))
             open_section = True
@@ -455,8 +466,11 @@ def render_body(slug, body):
 
         if not para and stripped.startswith("### "):
             flush_figs()
-            out.append(f"<h3>{esc(stripped[4:])}</h3>")
-            extra_text_len += len(re.sub(r"\s", "", stripped[4:]))
+            sub_title = stripped[4:].strip()
+            sub_id = f"sec-{len(sections) + 1}"
+            sections.append({"id": sub_id, "title": sub_title, "level": 3})
+            out.append(f'<h3 id="{esc(sub_id)}">{esc(sub_title)}</h3>')
+            extra_text_len += len(re.sub(r"\s", "", sub_title))
             i += 1
             continue
 
@@ -532,7 +546,7 @@ def head_html(title, desc, canonical, og_type, og_title, og_image, og_w, og_h, o
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{esc(og_image)}">
 <link rel="alternate" type="application/rss+xml" title="{esc(SITE_NAME)} RSS" href="{esc(SITE_URL)}rss.xml">
-<link rel="icon" href="{favicon_uri()}">
+{FAVICON_LINKS}
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="{css_href}">{extra_head}{ga}{ld}
@@ -640,27 +654,69 @@ def read_minutes(p):
 
 
 # ---------------------------------------------------------------- home
+HOME_FIRST = 12  # 홈 처음에 보여 주는 글 수 (대표 글 1 + 목록 11)
+
+
+def _tag_attr(p):
+    """data-tags — 소문자 태그를 |태그|태그| 형태로 (부분 일치 방지)."""
+    return "|" + "|".join(t.strip().lower() for t in p.get("tags", []) if t.strip()) + "|"
+
+
+def _search_blob(p):
+    """홈 실시간 검색용 문자열 — 제목·요약·설명·카테고리·태그."""
+    parts = [p["title"], p.get("dek") or "", p.get("description") or "", p["category"]] + list(p.get("tags", []))
+    return " ".join(parts).lower()
+
+
+def card_tags_html(p, prefix="./"):
+    """카드 태그 칩 — 누르면 /note/?tag=태그 로 모아보기. 태그가 없는 글은 생략."""
+    tags = [t for t in p.get("tags", []) if t.strip()]
+    if not tags:
+        return ""
+    chips = "".join(f'<a class="tag" href="{prefix}?tag={quote(t)}">#{esc(t)}</a>' for t in tags)
+    return f'<div class="card-tags">{chips}</div>'
+
+
+def home_tools_html():
+    """홈 검색창 + 태그 모아보기 배너 + 검색 결과 안내."""
+    return """  <div class="home-tools">
+    <div class="search-box" role="search">
+      <svg class="search-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+      <input class="search-input" type="search" id="home-search" name="q" placeholder="제목·요약·태그로 글 찾기" aria-label="글 검색" autocomplete="off" enterkeyhint="search">
+      <button class="search-clear" type="button" data-search-clear aria-label="검색어 지우기" hidden>✕</button>
+    </div>
+    <div class="tag-banner" data-tag-banner hidden>
+      <span class="tag-banner-label">#<b data-tag-name></b> <span data-tag-count></span></span>
+      <a class="tag-banner-all" href="./">전체 보기 ×</a>
+    </div>
+    <p class="search-status" data-search-status role="status" aria-live="polite" hidden></p>
+  </div>"""
+
+
 def build_home(posts):
     lead, rest = posts[0], posts[1:]
     hero_name, hw, hh, _ = optimize_image(lead["slug"], lead["hero"])
     pos = lead.get("hero_position") or "50% 50%"
     lead_cls = "lead-media is-contain" if hh > hw * 1.4 else "lead-media"
-    lead_html = f"""  <article class="lead" data-post-cat="{esc(lead['category'])}">
-    <a href="article/{lead['slug']}/">
+    lead_html = f"""  <article class="lead" data-post-cat="{esc(lead['category'])}" data-tags="{esc(_tag_attr(lead))}" data-search="{esc(_search_blob(lead))}">
+    <a class="lead-link" href="article/{lead['slug']}/">
       <div class="{lead_cls}"><img class="lead-img" src="assets/img/{lead['slug']}/{hero_name}" alt="{esc(lead.get('hero_alt') or lead['title'])}" width="{hw}" height="{hh}" loading="eager" fetchpriority="high" decoding="async" style="object-position:{esc(pos)}"></div>
       <span class="lead-kicker">{esc(lead['category'])}</span>
       <h2 class="lead-title">{esc(lead['title'])}</h2>
       <p class="lead-dek">{esc(lead.get('dek') or lead.get('description', ''))}</p>
       <p class="meta"><span>{date_dot(lead['dt'])}</span><span>읽는 데 약 {read_minutes(lead)}분</span></p>
     </a>
+    {card_tags_html(lead)}
   </article>"""
 
+    first_rest = HOME_FIRST - 1  # 대표 글 1편을 빼고 처음에 보여 줄 목록 글 수
     items = []
-    for p in rest:
+    for k, p in enumerate(rest):
         name, w, h, _ = optimize_image(p["slug"], p["hero"])
         item_cls = "item-media is-contain" if h > w * 1.4 else "item-media"
-        items.append(f"""    <article class="post-item" data-post-cat="{esc(p['category'])}">
-      <a href="article/{p['slug']}/">
+        hide = " hidden" if k >= first_rest else ""
+        items.append(f"""    <article class="post-item" data-post-cat="{esc(p['category'])}" data-tags="{esc(_tag_attr(p))}" data-search="{esc(_search_blob(p))}"{hide}>
+      <a class="item-link" href="article/{p['slug']}/">
         <div class="{item_cls}"><img class="item-thumb" src="assets/img/{p['slug']}/{name}" alt="{esc(p.get('hero_alt') or p['title'])}" width="{w}" height="{h}" loading="lazy" decoding="async" style="object-position:{esc(p.get('hero_position') or '50% 50%')}"></div>
         <div class="item-body">
           <span class="item-kicker">{esc(p['category'])}</span>
@@ -669,13 +725,20 @@ def build_home(posts):
           <p class="meta"><span>{date_dot(p['dt'])}</span><span>읽는 데 약 {read_minutes(p)}분</span></p>
         </div>
       </a>
+      {card_tags_html(p)}
     </article>""")
     list_html = ""
     if items:
         list_html = '  <section class="post-list" aria-label="최신 글">\n' + "\n".join(items) + "\n  </section>"
+    remaining = max(0, len(rest) - first_rest)
+    more_hidden = "" if remaining else " hidden"
+    more_html = (
+        f'  <div class="more-wrap"><button type="button" class="more-btn" data-more-btn{more_hidden}>'
+        f"더 보기 (남은 {remaining}편)</button></div>"
+    )
 
     canonical = SITE_URL
-    og_image = f"{SITE_URL}assets/og/home.png"
+    og_image = DEFAULT_OG
     jsonld = {
         "@context": "https://schema.org",
         "@graph": [
@@ -687,7 +750,7 @@ def build_home(posts):
                 "url": SITE_URL,
                 "description": SITE_DESC,
                 "inLanguage": "ko",
-                "publisher": {"@type": "Organization", "name": SITE["publisher"], "url": SITE_URL},
+                "publisher": publisher_ld(),
             },
             {
                 "@type": "Blog",
@@ -698,7 +761,7 @@ def build_home(posts):
                 "description": SITE_DESC,
                 "inLanguage": "ko",
                 "isPartOf": {"@id": f"{SITE_URL}#website"},
-                "publisher": {"@type": "Organization", "name": SITE["publisher"], "url": SITE_URL},
+                "publisher": publisher_ld(),
                 "blogPost": [
                     {
                         "@type": "BlogPosting",
@@ -722,8 +785,10 @@ def build_home(posts):
 <body>
 {home_header_html()}
 <main class="wrap home-main">
+{home_tools_html()}
 {lead_html}
 {list_html}
+{more_html}
   <p class="empty-note">이 카테고리의 글은 아직 없습니다.</p>
 </main>
 {footer_html('')}
@@ -860,6 +925,57 @@ def comments_html(slug):
 </section>"""
 
 
+def share_html():
+    """글 하단 링크 복사·공유하기 버튼 — app.js 가 클립보드/기기 공유를 처리한다."""
+    return (
+        '<div class="post-share" role="group" aria-label="이 글 공유">'
+        '<button type="button" class="share-btn" data-share-copy>'
+        '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1L11.6 4.3"></path><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.4-1.4"></path></svg>'
+        '<span>링크 복사</span></button>'
+        '<button type="button" class="share-btn" data-share-send>'
+        '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"></path><path d="M7 8l5-5 5 5"></path><path d="M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"></path></svg>'
+        '<span>공유하기</span></button>'
+        '</div>'
+    )
+
+
+def toc_html(sections):
+    """PC 넓은 화면(≥1220px) 우측 여백에 붙는 작은 목차 — h2·h3 제목이 2개 이상일 때만."""
+    if len(sections) < 2:
+        return ""
+    items = "".join(
+        f'<li class="toc-item toc-l{s.get("level", 2)}"><a href="#{esc(s["id"])}" data-toc-link>{esc(s["title"])}</a></li>'
+        for s in sections
+    )
+    return (
+        '<nav class="toc" aria-label="목차" data-toc>'
+        '<p class="toc-title">목차</p>'
+        f'<ol class="toc-list">{items}</ol></nav>'
+    )
+
+
+def post_nav_html(p):
+    """날짜순 이전 글 / 다음 글 카드. (이전 글 = 먼저 올린 글, 다음 글 = 나중 글)"""
+    posts = _posts_cache or []
+    idx = next((i for i, x in enumerate(posts) if x["slug"] == p["slug"]), None)
+    if idx is None or len(posts) < 2:
+        return ""
+    newer = posts[idx - 1] if idx > 0 else None
+    older = posts[idx + 1] if idx + 1 < len(posts) else None
+
+    def card(x, cls, arrow, label):
+        return (
+            f'<a class="post-nav-card {cls}" href="../{esc(x["slug"])}/">'
+            f'<span class="post-nav-dir">{arrow} {label}</span>'
+            f'<span class="post-nav-title">{esc(x["title"])}</span>'
+            f'<span class="post-nav-date">{date_dot(x["dt"])}</span></a>'
+        )
+
+    left = card(older, "post-nav-prev", "←", "이전 글") if older else '<span class="post-nav-card is-empty" aria-hidden="true"></span>'
+    right = card(newer, "post-nav-next", "다음 글", "→") if newer else '<span class="post-nav-card is-empty" aria-hidden="true"></span>'
+    return f'<nav class="post-nav" aria-label="이전 글과 다음 글">{left}{right}</nav>'
+
+
 def build_article(p):
     slug = p["slug"]
     hero_name, hw, hh, _ = optimize_image(slug, p["hero"])
@@ -881,10 +997,13 @@ def build_article(p):
   <figcaption>{htag}{hcap_html}{hcredit_html}</figcaption>
 </figure>""" if (hcap or hcredit) else ""
 
-    tags = "".join(f'<span class="tag">#{esc(t)}</span>' for t in p.get("tags", []))
+    tags = "".join(f'<a class="tag" href="../../?tag={quote(t)}">#{esc(t)}</a>' for t in p.get("tags", []))
     fine = f'<p class="fineprint">{esc(p["fineprint"])}</p>' if p.get("fineprint") else ""
     cta = _cta_box(p)
     related = related_html(p)
+    toc = toc_html(sections)
+    share = share_html()
+    prevnext = post_nav_html(p)
 
     canonical = f"{SITE_URL}article/{slug}/"
     og_image = f"{SITE_URL}assets/og/{slug}.jpg"
@@ -904,7 +1023,7 @@ def build_article(p):
                 "datePublished": p["dt"].isoformat(),
                 "dateModified": p["dt"].isoformat(),
                 "author": {"@type": "Person", "name": SITE["author"], "url": SITE.get("author_url", SITE_URL)},
-                "publisher": {"@type": "Organization", "name": SITE["publisher"], "url": SITE_URL},
+                "publisher": publisher_ld(),
                 "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
                 "articleSection": p["category"],
                 "keywords": ", ".join(p.get("tags", [])),
@@ -932,8 +1051,10 @@ def build_article(p):
     comments = comments_html(slug)
     return f"""{head}
 <body>
+<div class="read-bar" aria-hidden="true"><span data-read-bar></span></div>
 {article_header_html()}
 <main class="art-wrap">
+  {toc}
   <article>
     <header class="art-head">
       <span class="kicker">{esc(p['category'])}</span>
@@ -953,6 +1074,8 @@ def build_article(p):
   </article>
   {related}
   {react}
+  {share}
+  {prevnext}
   {comments}
   <p class="art-back"><a href="../../">← {esc(SITE_NAME)} 목록으로</a></p>
 </main>
@@ -995,31 +1118,14 @@ def make_og_images(posts):
 
 
 def make_home_og():
-    from PIL import Image, ImageDraw, ImageFont
-    font_dirs = [ROOT.parent / ".fonts", Path("/workspace/.fonts"), ROOT / "fonts"]
-    def font(name, size):
-        for d in font_dirs:
-            f = d / name
-            if f.exists():
-                return ImageFont.truetype(str(f), size)
-        return None
-    fx = font("Pretendard-ExtraBold.otf", 132)
-    fb = font("Pretendard-Bold.otf", 34)
-    fr = font("Pretendard-Regular.otf", 24)
-    if not (fx and fb and fr):
-        print("[알림] Pretendard 글꼴이 없어 홈 OG 이미지는 건너뜁니다.")
+    """홈 OG 이미지 — assets/brand/og-default.png (파란 뉴랑 로고 1200×630)를 그대로 쓴다.
+    예전 주소 assets/og/home.png 도 같은 그림으로 맞춰 둔다."""
+    src = BRAND_DIR / "og-default.png"
+    if not src.exists():
+        print("[알림] assets/brand/og-default.png 가 없어 홈 OG 이미지는 건너뜁니다.")
         return
-    W, H = 1200, 630
-    im = Image.new("RGB", (W, H), "#FFFFFF")
-    d = ImageDraw.Draw(im)
-    left = 80
-    d.text((left, 148), SITE_NAME, font=fx, fill="#18181B")
-    d.text((left, 322), SITE_SUB, font=fb, fill="#6B7280")
-    d.line([(left, 470), (W - left, 470)], fill="#E5E7EB", width=2)
-    d.text((left, 496), "newrangx.github.io/note", font=fr, fill="#9CA3AF")
-    d.text((W - left - 150, 498), "2026", font=fr, fill="#9CA3AF")
     OG_OUT.mkdir(parents=True, exist_ok=True)
-    im.save(OG_OUT / "home.png", "PNG", optimize=True)
+    shutil.copyfile(src, OG_OUT / "home.png")
 
 
 def rfc822(dt):

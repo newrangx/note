@@ -6,7 +6,23 @@
     <description>디자인, 굿즈 제작 과정, 홍보·마케팅 실험과 일상에서 건진 유용한 정보를 담는 뉴랑 작업실입니다.</description>
     <language>ko</language>
     <atom:link href="https://newrangx.github.io/note/rss.xml" rel="self" type="application/rss+xml"/>
-    <lastBuildDate>Wed, 30 Dec 2026 14:30:00 +0900</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 12:00:00 +0900</lastBuildDate>
+    <item>
+      <title>교복 가슴의 그 표, '교표'는 어디서 왔을까 — 초등학교 교표의 기원과 리디자인 기록</title>
+      <link>https://newrangx.github.io/note/article/school-emblem-history/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/school-emblem-history/</guid>
+      <pubDate>Thu, 31 Dec 2026 12:00:00 +0900</pubDate>
+      <category>교표 복원</category>
+      <description>서양 대학 문장과 일본 메이지 시대 교장(校章)을 거쳐 초등학교 교표가 된 과정, 국민학교에서 초등학교로 바뀐 1996년, 2017년 이후 욱일기 연상 문양을 걷어낸 리디자인 15건을 정리한 기록입니다.</description>
+    </item>
+    <item>
+      <title>아크릴 자석 액자 — 탁상용 무프레임, 2cm 아크릴과 사진인화</title>
+      <link>https://newrangx.github.io/note/article/acrylic-magnet-frame/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/acrylic-magnet-frame/</guid>
+      <pubDate>Thu, 31 Dec 2026 11:40:00 +0900</pubDate>
+      <category>굿즈 제작기</category>
+      <description>앞뒤 아크릴을 자석으로 고정하는 탁상용 아크릴 자석 액자입니다. 합쳐서 두께 2cm, 나사 없이 사진을 바꿔 끼우고 6×9cm부터 10×15cm까지 네 가지 사이즈로 만듭니다. 사진인화 외에 이벤트 안내·달력·미니 상장 프린트도 넣습니다.</description>
+    </item>
     <item>
       <title>인스타 포토마그넷 주문제작 — 54×78mm, 원하는 문구만 입력하면 됩니다</title>
       <link>https://newrangx.github.io/note/article/insta-photo-magnet/</link>
@@ -120,12 +136,52 @@
       <description>프롬프트 하나를 복사해 ChatGPT·Gemini·Claude에 붙여 넣고 {학년}·{약점 단원}·{보상 테마} 세 칸만 바꾸면 됩니다. 3·4·5학년 수학을 직접 만지며 익히는 ‘수학 놀이터’ 체험판 화면과 복붙용 프롬프트 전문을 담았습니다.</description>
     </item>
     <item>
+      <title>도서관에서 책 100권 넘게 읽은 딸을 보고 만든 독서 챌린지 뱃지</title>
+      <link>https://newrangx.github.io/note/article/reading-challenge-badge/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/reading-challenge-badge/</guid>
+      <pubDate>Tue, 10 Nov 2026 15:37:00 +0900</pubDate>
+      <category>굿즈 제작기</category>
+      <description>도서관에서 책 100권 넘게 대출해서 읽었다고 좋아하는 딸을 보고 만든 독서 챌린지 뱃지입니다. 독서왕·독서챌린지·책읽기 100권 달성 문구를 골고루 넣었고, 촬영 대신 AI로 뱃지 연출 이미지와 영상을 만들어 봤습니다.</description>
+    </item>
+    <item>
+      <title>춘천역 뱃지와 스템프 — 소양강댐을 얹은 세 번째 역사</title>
+      <link>https://newrangx.github.io/note/article/chuncheon-station-badge/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/chuncheon-station-badge/</guid>
+      <pubDate>Fri, 30 Oct 2026 20:30:00 +0900</pubDate>
+      <category>굿즈 제작기</category>
+      <description>춘천에 도착하면 제일 먼저 만나는 춘천역 뱃지입니다. 소양강댐을 형상화했다는 역사 전면과 2·3대 춘천역을 배경에 넣고, 춘천역에서 찍을 수 있는 스템프를 뱃지로 만들었습니다.</description>
+    </item>
+    <item>
+      <title>경주역 스탬프와 뱃지 — 첨성대로 만든 기념 뱃지</title>
+      <link>https://newrangx.github.io/note/article/gyeongju-stamp-badge/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/gyeongju-stamp-badge/</guid>
+      <pubDate>Wed, 28 Oct 2026 13:58:00 +0900</pubDate>
+      <category>굿즈 제작기</category>
+      <description>경주역 스탬프를 뱃지로 만들었습니다. 지금은 폐쇄된 옛 경주역을 배경에 넣고, 경주를 대표하는 첨성대로 뱃지 스타일과 스탬프 형태 두 가지를 만들었습니다.</description>
+    </item>
+    <item>
       <title>습관기록 캘린더 A4 사이즈, PDF 파일 공유합니다</title>
       <link>https://newrangx.github.io/note/article/habit-calendar-a4/</link>
       <guid isPermaLink="true">https://newrangx.github.io/note/article/habit-calendar-a4/</guid>
       <pubDate>Mon, 28 Sep 2026 10:00:00 +0900</pubDate>
       <category>굿즈 제작기</category>
       <description>2026년 4분기(10·11·12월)와 2027년 1월까지 기록하는 습관기록 캘린더 PDF입니다. 하루 4칸, 주말과 휴일 표시, A4·A3 인쇄용이고 180g 용지에 프린트해 씁니다.</description>
+    </item>
+    <item>
+      <title>부활절 뱃지 디자인과 제작 — 58mm 핀버튼 10개 묶음 포장</title>
+      <link>https://newrangx.github.io/note/article/easter-badge/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/easter-badge/</guid>
+      <pubDate>Wed, 01 Apr 2026 23:28:00 +0900</pubDate>
+      <category>굿즈 제작기</category>
+      <description>부활절 뱃지 디자인 요청으로 제작한 뱃지입니다. 1차 시안에서 왼쪽 핑크 디자인을 골라 주셨고, 꽃을 더 추가해 달라는 요청으로 최종 결정했습니다. 58mm 핀버튼으로 만들어 10개 묶음 포장으로 발송했습니다.</description>
+    </item>
+    <item>
+      <title>태백산 눈축제 뱃지 디자인 — 2026년 1월 31일부터 2월 8일까지</title>
+      <link>https://newrangx.github.io/note/article/taebaeksan-snow-festival-badge/</link>
+      <guid isPermaLink="true">https://newrangx.github.io/note/article/taebaeksan-snow-festival-badge/</guid>
+      <pubDate>Sun, 29 Mar 2026 22:05:00 +0900</pubDate>
+      <category>굿즈 제작기</category>
+      <description>2026 태백산 눈축제 뱃지 디자인입니다. 2026년 1월 31일(토)부터 2월 8일(일)까지 태백산국립공원 일원에서 열리는 축제를 기념해 만들었습니다. 패키지와 개별 뱃지로 제작했습니다.</description>
     </item>
   </channel>
 </rss>

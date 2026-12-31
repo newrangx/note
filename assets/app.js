@@ -2,47 +2,188 @@
 (function () {
   'use strict';
 
-  /* 상단 메뉴의 카테고리 링크(?cat=) — 홈 목록 필터 + 활성 표시 */
+  /* ---------- 홈 목록: 카테고리(?cat=) · 태그(?tag=) · 검색 · 더 보기 ---------- */
   var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-link[data-cat]'));
-  var items = Array.prototype.slice.call(document.querySelectorAll('[data-post-cat]'));
+  var leadEl = document.querySelector('.lead');
+  var listEls = Array.prototype.slice.call(document.querySelectorAll('.post-item'));
+  var homePosts = (leadEl ? [leadEl] : []).concat(listEls);
   var empty = document.querySelector('.empty-note');
+  var searchInput = document.querySelector('.search-input');
+  var searchClear = document.querySelector('[data-search-clear]');
+  var searchStatus = document.querySelector('[data-search-status]');
+  var tagBanner = document.querySelector('[data-tag-banner]');
+  var tagNameEl = document.querySelector('[data-tag-name]');
+  var tagCountEl = document.querySelector('[data-tag-count]');
+  var tagAllLink = document.querySelector('.tag-banner-all');
+  var moreBtn = document.querySelector('[data-more-btn]');
+  var MORE_FIRST = 11; /* 대표 글 1편을 뺀 처음 목록 글 수 (대표 글 포함 12편) */
+  var isHome = homePosts.length > 0 || !!searchInput;
+  var state = { cat: '', tag: '', q: '', expanded: false };
+
+  function readUrl() {
+    try {
+      var sp = new URLSearchParams(location.search);
+      state.cat = sp.get('cat') || '';
+      state.tag = sp.get('tag') || '';
+    } catch (e) { state.cat = ''; state.tag = ''; }
+    if (state.cat && navLinks.length && !navLinks.some(function (a) { return (a.dataset.cat || '') === state.cat; })) state.cat = '';
+  }
+
+  function matchesPost(el) {
+    if (state.cat && el.dataset.postCat !== state.cat) return false;
+    if (state.tag && (el.dataset.tags || '').indexOf('|' + state.tag.toLowerCase() + '|') === -1) return false;
+    var tokens = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    if (tokens.length) {
+      var blob = el.dataset.search || '';
+      for (var i = 0; i < tokens.length; i++) if (blob.indexOf(tokens[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  function paintNav() {
+    navLinks.forEach(function (a) {
+      var on = (a.dataset.cat || '') === (state.cat || '') && !state.tag;
+      a.classList.toggle('is-active', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+
+  function renderHome() {
+    if (!isHome) { paintNav(); return; }
+    var filtering = !!(state.cat || state.tag || state.q.trim());
+    var matched = 0;
+    var restSeen = 0;
+    homePosts.forEach(function (el) {
+      var ok = matchesPost(el);
+      var show;
+      if (filtering) {
+        show = ok;
+      } else if (el === leadEl) {
+        show = true;
+      } else {
+        restSeen += 1;
+        show = state.expanded || restSeen <= MORE_FIRST;
+      }
+      el.hidden = !show;
+      if (show) matched += 1;
+    });
+    if (moreBtn) {
+      var remain = Math.max(0, listEls.length - MORE_FIRST);
+      if (filtering) {
+        moreBtn.hidden = true;
+      } else {
+        moreBtn.hidden = state.expanded || remain === 0;
+        moreBtn.textContent = '더 보기 (남은 ' + remain + '편)';
+      }
+    }
+    if (tagBanner) {
+      tagBanner.hidden = !state.tag;
+      if (state.tag) {
+        if (tagNameEl) tagNameEl.textContent = state.tag;
+        if (tagCountEl) tagCountEl.textContent = '(' + matched + '편)';
+      }
+    }
+    if (searchStatus) {
+      var q = state.q.trim();
+      if (q) {
+        searchStatus.hidden = false;
+        searchStatus.textContent = '‘' + q + '’ 검색 결과 ' + matched + '편';
+      } else {
+        searchStatus.hidden = true;
+      }
+    }
+    if (searchClear) searchClear.hidden = !(searchInput && searchInput.value);
+    if (empty) {
+      if (matched === 0 && filtering) {
+        empty.textContent = state.q.trim()
+          ? '검색 결과가 없어요. 다른 단어로 찾아보세요.'
+          : (state.tag ? '이 태그의 글은 아직 없습니다.' : '이 카테고리의 글은 아직 없습니다.');
+        empty.classList.add('show');
+      } else {
+        empty.classList.remove('show');
+      }
+    }
+    paintNav();
+  }
+
+  function syncUrl() {
+    try {
+      var sp = new URLSearchParams();
+      if (state.cat) sp.set('cat', state.cat);
+      if (state.tag) sp.set('tag', state.tag);
+      var qs = sp.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    } catch (e) {}
+  }
+
   if (navLinks.length) {
-    var filter = function (cat) {
-      navLinks.forEach(function (a) {
-        var on = (a.dataset.cat || '') === (cat || '');
-        a.classList.toggle('is-active', on);
-        if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-      });
-      if (!items.length) return; /* 글 상세 등 목록이 없는 페이지: 활성 표시만 맞춘다 */
-      var shown = 0;
-      items.forEach(function (el) {
-        var show = !cat || el.dataset.postCat === cat;
-        el.hidden = !show;
-        if (show) shown += 1;
-      });
-      if (empty) empty.classList.toggle('show', shown === 0);
-    };
     navLinks.forEach(function (a) {
       a.addEventListener('click', function (ev) {
         if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
-        if (!items.length) return; /* 홈이 아니면 그냥 홈의 필터 주소로 이동 */
+        if (!isHome) return; /* 홈이 아니면 그냥 홈의 필터 주소로 이동 */
         ev.preventDefault();
-        var cat = a.dataset.cat || '';
-        filter(cat);
-        try {
-          var url = location.pathname + (cat ? '?cat=' + encodeURIComponent(cat) : '');
-          history.replaceState(null, '', url);
-        } catch (e) {}
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        state.cat = a.dataset.cat || '';
+        state.tag = '';
+        state.q = '';
+        state.expanded = false;
+        if (searchInput) searchInput.value = '';
+        syncUrl();
+        renderHome();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
       });
     });
-    var want = null;
-    try { want = new URLSearchParams(location.search).get('cat'); } catch (e) {}
-    if (want && navLinks.some(function (a) { return (a.dataset.cat || '') === want; })) {
-      filter(want);
-    } else if (items.length) {
-      filter('');
+  }
+
+  if (isHome) {
+    readUrl();
+    if (searchInput) {
+      searchInput.addEventListener('input', function () {
+        state.q = searchInput.value;
+        state.expanded = false;
+        renderHome();
+      });
+      searchInput.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') ev.preventDefault();
+        if (ev.key === 'Escape') { searchInput.value = ''; state.q = ''; renderHome(); }
+      });
     }
+    if (searchClear) {
+      searchClear.addEventListener('click', function () {
+        if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+        state.q = '';
+        state.expanded = false;
+        renderHome();
+      });
+    }
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function () {
+        state.expanded = true;
+        renderHome();
+      });
+    }
+    if (tagAllLink) {
+      tagAllLink.addEventListener('click', function (ev) {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;
+        ev.preventDefault();
+        state.tag = '';
+        state.cat = '';
+        state.q = '';
+        state.expanded = false;
+        if (searchInput) searchInput.value = '';
+        syncUrl();
+        renderHome();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+      });
+    }
+    renderHome();
+    window.addEventListener('popstate', function () {
+      readUrl();
+      state.expanded = false;
+      renderHome();
+    });
+  } else if (navLinks.length) {
+    readUrl();
+    paintNav();
   }
 
   /* 복사 버튼 + 토스트 */
@@ -292,4 +433,89 @@
     else if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); }
   });
+
+  /* ---------- 글 하단: 링크 복사 · 공유하기 ---------- */
+  var shareCopy = document.querySelector('[data-share-copy]');
+  var shareSend = document.querySelector('[data-share-send]');
+  function pageUrl() { return location.href.split('#')[0]; }
+  function flashShare(btn) {
+    if (!btn) return;
+    btn.classList.add('is-done');
+    setTimeout(function () { btn.classList.remove('is-done'); }, 1400);
+  }
+  if (shareCopy) {
+    shareCopy.addEventListener('click', function () {
+      copyText(pageUrl()).then(function (ok) {
+        toast(ok ? '복사됐어요' : '복사에 실패했어요. 주소창의 주소를 길게 눌러 복사해 주세요');
+        if (ok) flashShare(shareCopy);
+      });
+    });
+  }
+  if (shareSend) {
+    shareSend.addEventListener('click', function () {
+      if (navigator.share) {
+        navigator.share({ title: document.title, url: pageUrl() }).catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          copyText(pageUrl()).then(function (ok) {
+            toast(ok ? '복사됐어요' : '공유할 수 없어요');
+            if (ok) flashShare(shareSend);
+          });
+        });
+      } else {
+        copyText(pageUrl()).then(function (ok) {
+          toast(ok ? '복사됐어요' : '복사에 실패했어요');
+          if (ok) flashShare(shareSend);
+        });
+      }
+    });
+  }
+
+  /* ---------- 읽기 진행 바 + PC 우측 작은 목차 ---------- */
+  var readBar = document.querySelector('[data-read-bar]');
+  var toc = document.querySelector('[data-toc]');
+  var tocLinks = toc ? Array.prototype.slice.call(toc.querySelectorAll('[data-toc-link]')) : [];
+  var tocTargets = tocLinks.map(function (a) {
+    var id = (a.getAttribute('href') || '').slice(1);
+    return id ? document.getElementById(id) : null;
+  });
+  var artFoot = document.querySelector('.art-foot');
+  var artBody = document.querySelector('.art-body');
+  var ticking = false;
+
+  function updateReading() {
+    ticking = false;
+    if (readBar) {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      readBar.style.width = (p * 100).toFixed(2) + '%';
+    }
+    if (toc && artBody) {
+      var bTop = artBody.getBoundingClientRect().top;
+      var fBottom = artFoot ? artFoot.getBoundingClientRect().bottom : window.innerHeight;
+      toc.classList.toggle('is-visible', bTop < 120 && fBottom > 140);
+      var cur = -1;
+      for (var i = 0; i < tocTargets.length; i++) {
+        var t = tocTargets[i];
+        if (t && t.getBoundingClientRect().top <= 130) cur = i;
+      }
+      tocLinks.forEach(function (a, k) {
+        var on = k === cur;
+        a.classList.toggle('is-active', on);
+        if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      });
+      if (cur >= 0 && toc.scrollHeight > toc.clientHeight + 4) {
+        var act = tocLinks[cur];
+        var tr = toc.getBoundingClientRect(), ar = act.getBoundingClientRect();
+        if (ar.top < tr.top + 20 || ar.bottom > tr.bottom - 20) toc.scrollTop += (ar.top - tr.top) - toc.clientHeight / 2;
+      }
+    }
+  }
+  function requestReading() {
+    if (!ticking) { ticking = true; requestAnimationFrame(updateReading); }
+  }
+  if (readBar || toc) {
+    window.addEventListener('scroll', requestReading, { passive: true });
+    window.addEventListener('resize', requestReading);
+    updateReading();
+  }
 })();
