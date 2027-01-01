@@ -55,7 +55,7 @@ fineprint: 이미지 16장. 위키미디어 8장·공공누리 1장·퍼블릭 �
 ![옥스퍼드대 방패 도안(1907~1922)](oxford_shield_1907.webp "옥스퍼드대 방패 도안(1907~1922) — 세 왕관과 펼친 책 :: 이미지: Wikimedia Commons · 알려진 저작권 제한 없음 :: https://commons.wikimedia.org/wiki/File:Oxford_University_Shield_Design,_1907_-_1922._-_23729795401.jpg")
 ![볼로냐대학교 인장](bologna_seal.webp "볼로냐대 인장 — ALMA MATER STUDIORUM A.D. 1088 :: 이미지: Wikimedia Commons · 퍼블릭 도메인 :: https://commons.wikimedia.org/wiki/File:Bologna_University_seal.jpg")
 
-그런데 위 도판들은 비교·참고용 인용이에요. 문장과 휘장은 저작권과 별개로 상업 사용과 공식 표방을 제한하는 권리가 따르습니다.
+그런데 위 도판들은 비교·참고용 인용이에요. 문장과 휘장은 저작권과 별개로 상업 사용과 공식 표방을 제한하는 권리가 따릅니다.
 
 ## 일본의 校章은 모자에서 퍼졌다
 
