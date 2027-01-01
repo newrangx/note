@@ -19,7 +19,7 @@ cta_note: ""
 related:
   - stamp-tour-origin
   - easter-badge
-fineprint: "이미지 10장. 사료 사진 8장은 각 캡션에 소장처·라이선스를 적었고, AI 설명 도판 2장은 지과장이 만든 자체 제작 도판입니다."
+fineprint: "이미지 10장. 사료 사진 8장은 각 캡션에 소장처·라이선스를 적었고, AI 설명 도판 2장은 AI로 만든 자체 제작 도판입니다."
 ---
 
 ## 메달리온에서 시작된 작은 외침
@@ -38,7 +38,7 @@ fineprint: "이미지 10장. 사료 사진 8장은 각 캡션에 소장처·라�
 
 ![핀버튼 부품 분해 사진](f04.webp "핀터튼 앞면·뒷면과 부품을 분해한 사진. 인쇄지를 금속 원판에 올리고 셀룰로이드 링으로 말아 고정하는 구조가 보인다. :: CC BY-SA 3.0 · Dogears :: https://commons.wikimedia.org/wiki/File:Pin-back_button_assembly.png")
 
-![핀버튼 5층 구조 설명 도판](f06.webp "44mm·58mm 두 규격 핀버튼의 부품을 순서대로 펼친 분해 도판. 보호 필름·인쇄지·금속 껍질·뒷판·핀, 다섯 층이다. 글자 표기는 넣지 않았다. :: 지과장 생성 도판(자체 제작) :: https://drive.google.com/file/d/13f4eIV1bGV63r9XQHCeqLnOXzt7GGPpT/view")
+![핀버튼 5층 구조 설명 도판](f06.webp "44mm·58mm 두 규격 핀버튼의 부품을 순서대로 펼친 분해 도판. 보호 필름·인쇄지·금속 껍질·뒷판·핀, 다섯 층이다. 글자 표기는 넣지 않았다. :: AI 생성 도판(자체 제작) :: https://drive.google.com/file/d/13f4eIV1bGV63r9XQHCeqLnOXzt7GGPpT/view")
 
 이 구조를 완성한 건 1896년 7월 21일 발급된 미국 특허 제564,356호예요. 조지 B. 애덤스가 같은 해 3월 28일 출원해 화이트헤드 앤 호그에 양도했죠. 버튼 박물관은 이날을 핀버튼의 상징적 생일로 봅니다.
 

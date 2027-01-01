@@ -8,7 +8,7 @@ dek: "미국 중식당 후식으로 익숙한 포춘쿠키, 사실은 일본에�
 hero: f01.webp
 hero_alt: "쓰지우라 센베이와 포춘쿠키 비교 도판 — 바깥 틈에 종이를 낀 일본식 센베이와 안쪽에 종이가 든 미국식 포춘쿠키"
 hero_caption: "왼쪽은 참깨·된장 반죽에 종이를 바깥 틈에 낀 쓰지우라 센베이, 오른쪽은 안쪽에 종이가 든 미국식 포춘쿠키."
-hero_credit: "지과장 생성 도판(자체 제작)"
+hero_credit: "AI 생성 도판(자체 제작)"
 hero_position: "50% 50%"
 tags: 포춘쿠키,쓰지우라센베이,스미스소니언,원톤푸드,음식사,미국중식당,파워볼
 cta_title: 한 줄 문장 굿즈
@@ -19,7 +19,7 @@ cta_note: ""
 related:
   - fortune-sentence
   - fortune-origin
-fineprint: "이미지 9장. 사료 사진·실사 7장은 각 캡션에 출처·라이선스를 적었고, AI 설명 도판 2장은 지과장이 만든 자체 제작 도판입니다."
+fineprint: "이미지 9장. 사료 사진·실사 7장은 각 캡션에 출처·라이선스를 적었고, AI 설명 도판 2장은 AI로 만든 자체 제작 도판입니다."
 ---
 
 ## 원형은 일본의 '쓰지우라 센베이'
@@ -52,7 +52,7 @@ fineprint: "이미지 9장. 사료 사진·실사 7장은 각 캡션에 출처·
 
 ![시애틀 포춘쿠키 공장 작업자](f11.webp "2011년 시애틀 쓰에총(翠昌) 포춘쿠키 공장. 작업자가 구운 쿠키를 옮기고 있다. :: CC BY · Seattle Municipal Archives :: https://commons.wikimedia.org/wiki/File:Woman_working_at_Tsue_Chong_fortune_cookie_factory,_2011_(52213229882).jpg")
 
-![포춘쿠키 성형 4단계 도판](f12.webp "원형 반죽 굽기 → 종이 올리기 → 반달로 접기 → 그릇 가장자리에 걸어 굽히기, 네 단계. :: 지과장 생성 도판(자체 제작) :: https://drive.google.com/file/d/1kpoZ5cbP4ntkB3Fxt2Vfuhet5TjFwYoG/view")
+![포춘쿠키 성형 4단계 도판](f12.webp "원형 반죽 굽기 → 종이 올리기 → 반달로 접기 → 그릇 가장자리에 걸어 굽히기, 네 단계. :: AI 생성 도판(자체 제작) :: https://drive.google.com/file/d/1kpoZ5cbP4ntkB3Fxt2Vfuhet5TjFwYoG/view")
 
 쪽지 문장은 1만 개 넘는 데이터베이스에서 돌려 써요. 행운의 숫자 여섯 개를 뒷면에 넣은 것도 이 회사죠. 2005년 3월 30일 파워볼 추첨에선 29개 주 110명이 같은 번호로 2등에 당첨됐어요. 상금은 모두 약 1,900만 달러였습니다. 번호는 원톤푸드 쪽지에서 나왔더라고요.
 
