@@ -613,18 +613,37 @@ def nav_html(prefix=""):
     return '<nav class="site-nav" aria-label="주요 메뉴"><div class="site-nav-in">' + "".join(links) + "</div></nav>"
 
 
-def header_html(prefix=""):
+def search_dock_html():
+    """헤더 검색창(홈 전용) — 넓은 화면은 헤더 오른쪽에 슬림하게, 좁은 화면(≤980px)은 돋보기 버튼으로 펼친다."""
+    return """<div class="search-dock" data-search-dock>
+      <div class="search-box" role="search">
+        <svg class="search-ico" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+        <input class="search-input" type="search" id="home-search" name="q" placeholder="제목·태그로 검색" aria-label="글 검색" autocomplete="off" enterkeyhint="search">
+        <button class="search-clear" type="button" data-search-clear aria-label="검색어 지우기" hidden>✕</button>
+      </div>
+      <button class="search-close" type="button" data-search-close aria-label="검색창 닫기">닫기</button>
+    </div>"""
+
+
+def search_toggle_html():
+    """좁은 화면에서만 보이는 헤더 돋보기 버튼 — 누르면 헤더 아래에 검색줄이 펼쳐진다."""
+    return """<button type="button" class="search-toggle" data-search-toggle aria-label="글 검색 열기" aria-expanded="false" aria-controls="home-search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg></button>"""
+
+
+def header_html(prefix="", with_search=False):
     brand_href = prefix if prefix else "./"
+    dock = ("\n      " + search_dock_html()) if with_search else ""
+    toggle = ("\n    " + search_toggle_html()) if with_search else ""
     return f"""<header class="masthead">
   <div class="wrap mast-in">
     <a class="brand" href="{esc(brand_href)}" aria-label="{esc(SITE_NAME)} 홈"><span class="brand-name">{esc(SITE_NAME)}</span><span class="brand-sub">{esc(SITE_SUB)}</span></a>
-    <div class="mast-right">{nav_html(prefix)}</div>
+    <div class="mast-right">{nav_html(prefix)}{dock}</div>{toggle}
   </div>
 </header>"""
 
 
 def home_header_html():
-    return header_html("")
+    return header_html("", with_search=True)
 
 
 def article_header_html():
@@ -694,13 +713,8 @@ def card_tags_html(p, prefix="./"):
 
 
 def home_tools_html():
-    """홈 검색창 + 태그 모아보기 배너 + 검색 결과 안내."""
-    return """  <div class="home-tools">
-    <div class="search-box" role="search">
-      <svg class="search-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
-      <input class="search-input" type="search" id="home-search" name="q" placeholder="제목·요약·태그로 글 찾기" aria-label="글 검색" autocomplete="off" enterkeyhint="search">
-      <button class="search-clear" type="button" data-search-clear aria-label="검색어 지우기" hidden>✕</button>
-    </div>
+    """본문 상단 안내 줄 — 태그 모아보기 배너와 검색 결과 안내(둘 다 필요할 때만 JS가 보여 준다. 검색창은 헤더로 이동)."""
+    return """  <div class="home-tools" data-home-tools hidden>
     <div class="tag-banner" data-tag-banner hidden>
       <span class="tag-banner-label">#<b data-tag-name></b> <span data-tag-count></span></span>
       <a class="tag-banner-all" href="./">전체 보기 ×</a>

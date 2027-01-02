@@ -11,6 +11,10 @@
   var searchInput = document.querySelector('.search-input');
   var searchClear = document.querySelector('[data-search-clear]');
   var searchStatus = document.querySelector('[data-search-status]');
+  var homeTools = document.querySelector('[data-home-tools]');
+  var masthead = document.querySelector('.masthead');
+  var searchToggle = document.querySelector('[data-search-toggle]');
+  var searchClose = document.querySelector('[data-search-close]');
   var tagBanner = document.querySelector('[data-tag-banner]');
   var tagNameEl = document.querySelector('[data-tag-name]');
   var tagCountEl = document.querySelector('[data-tag-count]');
@@ -46,6 +50,17 @@
       a.classList.toggle('is-active', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+  }
+
+  /* 좁은 화면(≤980px) 헤더 검색줄 펼치기·접기. 넓은 화면에서는 검색창이 헤더에 항상 떠 있다. */
+  function setSearchOpen(open, focusInput) {
+    if (!masthead || !searchToggle) return;
+    masthead.classList.toggle('is-search-open', !!open);
+    searchToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    searchToggle.setAttribute('aria-label', open ? '글 검색 닫기' : '글 검색 열기');
+    if (open && focusInput && searchInput) {
+      try { searchInput.focus({ preventScroll: true }); } catch (e) { searchInput.focus(); }
+    }
   }
 
   function renderHome() {
@@ -93,6 +108,8 @@
       }
     }
     if (searchClear) searchClear.hidden = !(searchInput && searchInput.value);
+    if (searchToggle) searchToggle.classList.toggle('is-active', !!state.q.trim());
+    if (homeTools) homeTools.hidden = !((tagBanner && !tagBanner.hidden) || (searchStatus && !searchStatus.hidden));
     if (empty) {
       if (matched === 0 && filtering) {
         empty.textContent = state.q.trim()
@@ -127,6 +144,7 @@
         state.q = '';
         state.expanded = false;
         if (searchInput) searchInput.value = '';
+        setSearchOpen(false, false);
         syncUrl();
         renderHome();
         try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
@@ -144,7 +162,26 @@
       });
       searchInput.addEventListener('keydown', function (ev) {
         if (ev.key === 'Enter') ev.preventDefault();
-        if (ev.key === 'Escape') { searchInput.value = ''; state.q = ''; renderHome(); }
+        if (ev.key === 'Escape') {
+          if (searchInput.value) {
+            searchInput.value = ''; state.q = ''; renderHome();
+          } else if (masthead && masthead.classList.contains('is-search-open')) {
+            setSearchOpen(false, false);
+            if (searchToggle) searchToggle.focus();
+          }
+        }
+      });
+    }
+    if (searchToggle) {
+      searchToggle.addEventListener('click', function () {
+        var open = !(masthead && masthead.classList.contains('is-search-open'));
+        setSearchOpen(open, true);
+      });
+    }
+    if (searchClose) {
+      searchClose.addEventListener('click', function () {
+        setSearchOpen(false, false);
+        if (searchToggle) searchToggle.focus();
       });
     }
     if (searchClear) {
